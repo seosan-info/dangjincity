@@ -1427,7 +1427,7 @@ function renderTabs(){
     const on = state.tier === t.id;
     return `<button class="tab" type="button" role="tab" data-tier="${t.id}" aria-selected="${on}" tabindex="${on ? 0 : -1}">`
       + `${svg(t.icon,'ic')}<span class="lg">${t.label}</span><span class="sm">${t.sm}</span>`
-      + (tierCount(t.id) === null ? '' : `<span class="num">${tierCount(t.id)}</span>`) + `</button>`;
+      + (tierCount(t.id) ? `<span class="num">${tierCount(t.id)}</span>` : '') + `</button>`;
   }).join('');
 }
 
@@ -1464,6 +1464,7 @@ function renderSubs(){
     el.subs.innerHTML = chipRow(null, months, 'm', 'evmon');
     return;
   }
+  if (tierCount(state.tier) === 0){ el.subs.classList.remove('on'); el.subs.innerHTML = ''; return; }
   const list = (t && t.subs) || [];
   const on = list.length > 1;
   el.subs.classList.toggle('on', on);
@@ -1641,7 +1642,7 @@ function renderPlaces(){
   const t = TIER_MAP[state.tier];
   const subLabel = state.sub === 'all' ? '' : (t.subs.find(s => s[0] === state.sub) || [])[1];
   const where = state.tier === 'all' ? '' : `<span class="where">${t.label}${subLabel ? ' · ' + subLabel : ''}</span> `;
-  el.count.innerHTML = `${where}<b>${shownN}</b>곳${q ? '이 검색되었습니다' : '을 정리했습니다'}`;
+  el.count.innerHTML = shownN ? `${where}<b>${shownN}</b>곳${q ? '이 검색되었습니다' : '을 정리했습니다'}` : `<span class="where">${t.label}</span> 자료 준비 중`;
 
   if (!parts.length){
     el.list.innerHTML = (q || state.sub !== 'all')
@@ -1770,7 +1771,7 @@ function renderDeals(){
   const t = TIER_MAP[state.tier];
   const subLabel = state.sub === 'all' ? '' : (t.subs.find(s => s[0] === state.sub) || [])[1];
   const where = subLabel ? `<span class="where">${subLabel}</span> ` : '';
-  el.count.innerHTML = `${where}<b>${items.length}</b>개 브랜드 · 이벤트 중 <b>${liveN}</b>곳${q ? ' 검색' : ''}`;
+  el.count.innerHTML = items.length ? `${where}<b>${items.length}</b>개 브랜드 · 이벤트 중 <b>${liveN}</b>곳${q ? ' 검색' : ''}` : '<span class="where">🎁 내주변할인</span> 자료 준비 중';
   if (!items.length){
     el.list.innerHTML = DEALS.length ? `<div class="empty">${svg('none')}<p>조건에 맞는 내주변 할인이 없습니다. 업종을 바꾸거나 검색어를 지워 보세요.</p></div>`
       : pendingBox('deal');
