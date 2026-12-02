@@ -1055,8 +1055,9 @@ body.lock{overflow:hidden}
 .tc-acts .rtbtn.live{padding:3px 5px;font-size:10px}
 /* 주요 정류장: 카카오맵 · 실시간 도착 */
 .stoplinks{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap;margin-left:6px;vertical-align:middle}
-.acc > .acc-b > .barlive{margin:12px 15px 10px}
-.acc > .acc-b > .barlive span{flex:1 1 200px;min-width:0}
+/* 버스 탭 맨 위 실시간 안내 배너 */
+.topbanner{margin:0 0 12px;padding:7px 12px 7px 11px}
+.topbanner span{flex:1 1 200px;min-width:0}
 .xtab .sub2{display:block;margin-top:2px;font-size:11px;font-weight:600;color:var(--muted2)}
 .xtab a.mapl{color:var(--green-d);font-weight:750;text-decoration:underline;white-space:nowrap}
 .acc > .acc-b > .tlist{padding:12px 15px 0}
@@ -1961,9 +1962,9 @@ function renderCity(){
   const links = BUS.links || {};
   el.count.innerHTML = `<b>${BUS_SW.length}</b>개 순환노선 · <b>${BUS_NOS.size}</b>개 방면 노선 <span class="where">당진 시내버스</span>`;
   el.list.innerHTML =
-    busCard('실시간 도착 · 공식 시간표', '실시간',
-      `<p class="nstop-live barlive"><i class="live-dot" aria-hidden="true"></i><span>${termEsc(links.realtime_note || '')}</span></p>
-       <div class="acts">
+    `<p class="nstop-live topbanner"><i class="live-dot" aria-hidden="true"></i><span>${termEsc(links.realtime_note || '')}</span></p>`
+    + busCard('실시간 도착 · 공식 시간표', '실시간',
+      `<div class="acts">
          <a class="btn solid wide" href="${links.live_arrival_tago || '#'}" target="_blank" rel="noopener">${svg('pin')}당진시 전체 실시간 도착 (시내버스타요)</a>
          <a class="btn" href="${links.official_timetable || '#'}" target="_blank" rel="noopener">시내권 시간표</a>
          <a class="btn" href="${links.official_outer_timetable || '#'}" target="_blank" rel="noopener">시외·고속 시간표</a>
