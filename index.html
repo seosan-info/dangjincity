@@ -1385,7 +1385,11 @@ function inSub(o, tier, sub){
   if (tier === 'park') { return sub === '키즈카페' ? o.g === 'park_kids' : o.g === 'park_play'; }
   if (tier === 'clinic' && sub === 'night') return !!o.night;
   if (tier === 'clinic' && sub === 'holiday') return !!o.holiday;
-  if (tier === 'clinic' || tier === 'mart' || tier === 'fitness' || tier === 'park') return o.sub === sub;
+  if (tier === 'fitness'){
+    const gm = { '공공체육·수영':'fit_public', '헬스·PT':'fit_gym', '요가·필라테스':'fit_yoga', '골프':'fit_golf', '태권도·무예':'fit_martial' };
+    return o.g === (gm[sub] || ('fit_' + sub));
+  }
+  if (tier === 'clinic' || tier === 'mart' || tier === 'park') return o.sub === sub;
   return o.g === sub;
 }
 function tierCount(tier){
@@ -1465,7 +1469,7 @@ function renderSubs(){
     return;
   }
   if (tierCount(state.tier) === 0){ el.subs.classList.remove('on'); el.subs.innerHTML = ''; return; }
-  const list = (t && t.subs) || [];
+  const list = ((t && t.subs) || []).filter(([id]) => id === 'night' || id === 'holiday' || subCount(state.tier, id) > 0);
   const on = list.length > 1;
   el.subs.classList.toggle('on', on);
   if (!on){ el.subs.innerHTML = ''; return; }
