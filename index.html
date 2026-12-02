@@ -1967,7 +1967,8 @@ function termCard(r){
   const shown = groups.reduce((n, g) => n + shownOf(g).length, 0);
   /* 방향이 둘 이상이면 방향별 편수(상행 4회 · 하행 4회)를, 한 방향이면 하루 편수를 적는다. */
   const counts = groups.filter(g => g.d).map(g => g.d + ' ' + shownOf(g).length + '회').join(' · ')
-    || (TERM_ST.band === 'all' ? '하루 ' + total + '회' : termBandLabel(TERM_ST.band) + ' ' + shown + '회');
+    || (total === 0 ? '운행 시각 미확인'
+      : (TERM_ST.band === 'all' ? '하루 ' + total + '회' : termBandLabel(TERM_ST.band) + ' ' + shown + '회'));
   const meta = [r.fare, r.dur, counts].filter(Boolean).join(' · ');
   const many = shown > 12;
   const chip = it => it.a
