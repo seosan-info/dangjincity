@@ -1831,7 +1831,8 @@ const routeKey = no => String(no || '').replace(/[^0-9]/g, '');
 /* 카카오맵 버스: 당진 시내버스 실시간 위치(노선별 도착·차량 위치). 지도 중심은 당진시청 일대 */
 const kakaoBusUrl = no => {
   const raw = String(no || '').trim();
-  const q = raw.includes('순환') ? ('당진 ' + raw) : ('당진 ' + raw + '번버스');
+  const name = raw.replace(/\s*\(.*?\)/g, '').trim() || raw;   /* '대덕동1(DRT)' → '대덕동1' */
+  const q = name.includes('순환') ? ('당진 ' + name) : ('당진 ' + name + '번버스');
   return 'https://map.kakao.com/?map_type=TYPE_MAP&mode=bus&urlLevel=10&urlX=421086&urlY=942070&q=' + encodeURIComponent(q);
 };
 function liveBtn(no, cls){
