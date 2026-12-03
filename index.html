@@ -2734,7 +2734,7 @@ const NSTOP = {
   names: {},                                      /* nodeId → 정류장 이름 */
   busCache: {},                                   /* routeId → { t, items } 실시간 차량 위치 */
   heat: {},                                       /* routeId → 지난 회차 가장 가까운 차량의 남은 정거장 */
-  cursor: 0, cycle: 0, autos: 0, cur: null, checked: 0, total: 0, ticks: 0
+  cursor: 0, cycle: 0, autos: 0, cur: null, checked: 0, total: 0, ticks: 0, fails: 0, ok: 0
 };
 const NS_DEF = { lat: 36.8936, lng: 126.6291 };   /* 당진 시내 중심(당진시청) — 위치를 못 받을 때 */
 const nsEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -2757,9 +2757,15 @@ function nsRaw(path, params, bust){
   return fetch(url, { cache:'no-store' })
     .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
 }
-/* 노선 한 대의 실시간 차량 위치 (TAGO BusLcInfoInqireService) */
+/* 노선 한 대의 실시간 차량 위치 (TAGO BusLcInfoInqireService)
+   · TAGO가 초당 요청 제한에 걸리면 response 대신 OpenAPI_ServiceResponse 오류를 준다.
+     그때는 '운행 없음'이 아니라 '못 받음'이므로 오류로 올려 보낸다. */
 function nsBusItems(rid){
-  return nsRaw('BusLcInfoInqireService/getRouteAcctoBusLcList', { routeId:rid, numOfRows:40 }, false).then(nsList);
+  return nsRaw('BusLcInfoInqireService/getRouteAcctoBusLcList', { routeId:rid, numOfRows:40 }, false)
+    .then(function(j){
+      if (!j || !j.response || !j.response.body) throw new Error('tago');
+      return nsList(j);
+    });
 }
 function nsList(j){
   const it = j && j.response && j.response.body && j.response.body.items;
@@ -2988,6 +2994,7 @@ function nstopPaint(){
   if (!NSTOP.dirs.length) nsBar('도착 정보를 확인하는 중…', true);
   else if (any) nsBar('실시간 차량 위치로 계산한 도착 순서' + part, false);
   else if (NSTOP.busy) nsBar('도착 정보를 확인하는 중…', true);
+  else if (NSTOP.fails && NSTOP.fails >= Math.max(2, NSTOP.ok)) nsBar('실시간 정보를 받지 못했습니다 · 30초 뒤 다시 확인합니다', true);
   else nsBar('지금 이 방면으로 오는 버스 없음' + (part || ' · 노선 ' + (NSTOP.total || 0) + '개 확인'), true);
 }
 /* 내 위치 → 가까운 정류장 묶음(같은 이름 = 상행·하행) */
@@ -3032,11 +3039,16 @@ function nstopNearby(lat, lng, silent, note){
 /* 노선 한 대의 실시간 차량 위치 — 15초 캐시 (같은 회차·다른 방면에서 재사용) */
 function nsBusFor(rid){
   const c = NSTOP.busCache[rid];
-  if (c && Date.now() - c.t < 15000) return Promise.resolve(c.items);
-  return nsBusItems(rid)
-    .then(list => { NSTOP.busCache[rid] = { t:Date.now(), items:list }; return list; })
-    .catch(() => {
-      NSTOP.busCache[rid] = { t:Date.now(), items:[] };
+  if (c && !c.err && Date.now() - c.t < 15000) return Promise.resolve(c.items);
+  if (c && c.err && Date.now() - c.t < 6000) return Promise.resolve(c.items);
+  return nsBusItems(rid).catch(function(){
+    return new Promise(r => setTimeout(r, 1100)).then(() => nsBusItems(rid));   /* 요청 제한이면 한 번 쉬었다 다시 */
+  })
+    .then(function(list){ NSTOP.busCache[rid] = { t:Date.now(), items:list }; NSTOP.ok++; return list; })
+    .catch(function(){
+      /* 실패는 '운행 없음'이 아니므로 비워 두되 오래 캐시하지 않는다 */
+      NSTOP.busCache[rid] = { t:Date.now(), items:[], err:true };
+      NSTOP.fails++;
       return [];
     });
 }
@@ -3059,7 +3071,7 @@ function nsSweep(rids){
   }
   const full = pick.length >= rids.length;
   let last = 0;
-  const chunk = 3, gap = 320;      /* TAGO 초당 요청 제한(실측 약 4회/초)을 넘지 않게 3개씩 0.32초 간격 */
+  const chunk = 2, gap = 420;      /* TAGO 초당 요청 제한(실측 약 2~3회/초)을 넘지 않게 2개씩 0.42초 간격 */
   let k = 0;
   const step = () => {
     if (k >= pick.length) return Promise.resolve();
@@ -3190,7 +3202,7 @@ function nstopLoad(silent){
   const perNode = [];
   const rids = [];
   const seen = {};
-  NSTOP.cur = null; NSTOP.checked = 0; NSTOP.total = 0;
+  NSTOP.cur = null; NSTOP.checked = 0; NSTOP.total = 0; NSTOP.fails = 0; NSTOP.ok = 0;
   Promise.all(nodes.map(n => nsStopRoutes(n.id).catch(() => ({ rids:[], per:{} })))).then(list => {
     list.forEach(r => {
       perNode.push(r.per);
