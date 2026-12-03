@@ -2791,8 +2791,10 @@ function nsEach(list, limit, fn){
     for (let j = 0; j < Math.min(limit, list.length); j++) run();
   });
 }
-/* 당진시 정류장 전체(2,332곳, 2026-12-03 기준) — 12시간 캐시 */
+/* 당진시 정류장 전체(2,332곳, 2026-12-03 기준) — bus_index.json에 담아 둔 목록을 먼저 쓰고,
+   없을 때만 TAGO에서 1,000건씩 받아 12시간 캐시한다. */
 function nsStops(){
+  if (BIDX.stops && BIDX.stops.length) return Promise.resolve(BIDX.stops);
   try {
     const raw = localStorage.getItem(NSTOP.stopsKey);
     if (raw){
@@ -2822,7 +2824,7 @@ function nsStops(){
 }
 /* 당진 전체 노선의 경유 정류장 순서(bus_index.json) — 한 번 받아 메모리에 둔다.
    rev: 정류장 → [[routeId, nodeord], ...] / byName: 노선번호 → [routeId, ...] */
-const BIDX = { p:null, d:null, rev:null, byName:null };
+const BIDX = { p:null, d:null, rev:null, byName:null, stops:null };
 function nsIndex(){
   if (BIDX.p) return BIDX.p;
   BIDX.p = fetch('./bus_index.json')
@@ -2837,6 +2839,11 @@ function nsIndex(){
         (byName[nm] = byName[nm] || []).push(rid);
         for (let i = 0; i < st.length; i++) (rev[st[i]] = rev[st[i]] || []).push([rid, i + 1]);
       }
+      const stops = (d.stops || []).map(s => ({ id:String(s[0]), nm:String(s[1] || '').trim(), lat:Number(s[2]), lng:Number(s[3]), no:String(s[4] || '') }))
+        .filter(s => s.id && s.nm && isFinite(s.lat) && isFinite(s.lng));
+      BIDX.stops = stops;
+      NSTOP.names = {};
+      stops.forEach(s => { NSTOP.names[s.id] = s.nm; });
       BIDX.d = d; BIDX.rev = rev; BIDX.byName = byName;
       return d;
     })
@@ -2990,7 +2997,7 @@ function nstopNearby(lat, lng, silent, note){
   nsBar(silent ? '최근 위치 기준으로 정류장을 찾는 중…' : '현재 위치에서 가까운 정류장을 찾는 중…', true);
   const box = document.getElementById('nstopBody');
   if (box) box.innerHTML = '<p class="nstop-wait">가까운 정류장을 찾는 중…</p>';
-  nsStops().then(all => {
+  nsIndex().catch(() => null).then(() => nsStops()).then(all => {
     const near = all.map(s => ({ s:s, d:Math.round(nsDistance(lat, lng, s.lat, s.lng)) }))
       .sort((a, b) => a.d - b.d).slice(0, 40);
     const groups = [];
@@ -3007,9 +3014,9 @@ function nstopNearby(lat, lng, silent, note){
     NSTOP.groups = groups.slice(0, 8);
     nsSave(lat, lng, NSTOP.groups[0] ? NSTOP.groups[0].name : '');
     if (!NSTOP.groups.length) throw new Error('no stops');
-    /* 새 위치 → 노선별 열기(heat)·회전 위치 초기화. bus_index.json을 미리 받아 둔다. */
+    /* 새 위치 → 노선별 열기(heat)·회전 위치 초기화 */
     NSTOP.heat = {}; NSTOP.cursor = 0; NSTOP.autos = 0;
-    return nsIndex().catch(() => null);
+    return null;
   }).then(() => {
     NSTOP.gi = 0;
     NSTOP.auto = false;
