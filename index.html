@@ -2995,6 +2995,7 @@ function nstopPaint(){
   else if (any) nsBar('실시간 차량 위치로 계산한 도착 순서' + part, false);
   else if (NSTOP.busy) nsBar('도착 정보를 확인하는 중…', true);
   else if (NSTOP.fails) nsBar('일부 노선 정보를 받지 못했습니다 · 30초 뒤 다시 확인합니다', true);
+  else if (!NSTOP.dirs.some(d => d.res && d.res.veh)) nsBar('확인한 노선에 실시간 차량 위치가 잡히지 않습니다 · 잠시 후 다시 확인', true);
   else nsBar('지금 이 방면으로 오는 버스 없음' + (part || ' · 노선 ' + (NSTOP.total || 0) + '개 확인'), true);
 }
 /* 내 위치 → 가까운 정류장 묶음(같은 이름 = 상행·하행) */
@@ -3101,7 +3102,7 @@ function nstopPaintPartial(){
 /* 정류장 한 곳의 도착 TOP 3 — 경유 노선의 실시간 차량 위치 + 경유 순서로 역산 */
 function nsCalc(node, per){
   const out = [], nextCount = {}, endCount = {};
-  let nearest = null;
+  let nearest = null, veh = 0;
   Object.keys(per).forEach(rid => {
     const rr = BIDX.d.routes[rid];
     if (!rr) return;
@@ -3116,7 +3117,7 @@ function nsCalc(node, per){
     if (endnm && endnm !== String(rr.s || '').trim()) endCount[endnm] = (endCount[endnm] || 0) + 1;
     const cache = NSTOP.busCache[rid];
     let best = null;
-    ((cache && cache.items) || []).forEach(b => {
+    ((cache && cache.items) || []).forEach(b => { veh++;
       const o = Number(b.nodeord) || 0;
       if (!o) return;
       ords.forEach(so => {
@@ -3142,7 +3143,8 @@ function nsCalc(node, per){
     dirLabel: nexts[0] ? (nexts[0] + ' 방면') : (ends[0] ? (ends[0] + ' 방면') : ''),
     routes: Object.keys(per).map(rid => ({ no: String((BIDX.d.routes[rid] || {}).n || ''), id: rid })),
     count: Object.keys(per).length,
-    near: nearest
+    near: nearest,
+    veh: veh
   };
 }
 /* bus_index.json에 없는 정류장(신설 등)만 TAGO에서 즉석 조회 — 노선 20개까지 */
