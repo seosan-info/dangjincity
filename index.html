@@ -2011,7 +2011,7 @@ function sunhwanCard(s){
   const no = String(s.no || '').trim();
   return `<article class="tcard" data-open="false">
     <div class="tc-h"><span class="tbadge ix">${termEsc(no)}</span><b class="tc-d">${termEsc(shortName(s.name))}</b>
-      <span class="tc-acts">${liveBtn(no)}${no ? favBtn('cbus:' + no, true) : ''}</span></div>
+      <span class="tc-acts">${no ? `<button class="rtbtn" type="button" data-route="${termEsc(no)}" aria-label="${termEsc(no)} 노선도와 실시간 버스 위치">노선도</button>` : ''}${liveBtn(no)}${no ? favBtn('cbus:' + no, true) : ''}</span></div>
     <p class="tc-m">${meta}</p>
     <div class="tc-times">${times.length
       ? times.map(t => `<span class="tt">${t}</span>`).join('')
