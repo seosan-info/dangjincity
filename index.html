@@ -3598,9 +3598,15 @@ function rlLoad(no){
     if (!ids.length){ rlRender([], null); return; }
     RLOC.ids[no] = ids;
     return nsEach(ids, 2, rid =>
-      nsBusItems(rid).then(list => list.map(b => { b._rid = rid; return b; })).catch(() => [])
+      nsBusItems(rid).then(list => list.map(b => { b._rid = rid; return b; })).catch(() => null)
     ).then(lists => {
       if (seq !== RLOC.seq || !RM.on || RM.no !== no) return;
+      /* 모든 노선 조회가 실패하면 '운행 없음'이 아니라 '못 받음'이다 */
+      if (lists.length && lists.every(x => x === null)){
+        if (RLOC.layer) RLOC.layer.clearLayers();
+        rlStatus('err', '실시간 버스 위치를 받지 못했습니다 <span style="color:#9c7226">· 15초 뒤 다시 시도합니다</span>', '');
+        return;
+      }
       const items = [].concat.apply([], lists.filter(Boolean));
       if (!items.length){ rlRender(items, null); return; }
       const idsIn = [];
