@@ -3162,16 +3162,20 @@ function nsCard(d, g){
   const hasBis = items.some(x => x.src === 'bis');
   const badge = items.length
     ? (hasBis ? '<span class="nbadge live"><i class="live-dot" aria-hidden="true"></i>실시간</span>' : '<span class="nbadge gps">실시간 위치</span>')
-    : '<span class="nbadge none">도착정보 없음</span>';
+    : (NSTOP.total && NSTOP.checked < NSTOP.total
+      ? '<span class="nbadge none">확인 중</span>' : '<span class="nbadge none">도착정보 없음</span>');
   const dir = (res && res.dirLabel) || '';
   const names = [];
   routes.forEach(r => { if (r.no && names.indexOf(r.no) < 0) names.push(r.no); });
   const foot = names.length
     ? '<p class="nfoot">이 방면 노선 <b>' + names.length + '개</b> · ' + nsEsc(names.slice(0, 12).join(' ')) + (names.length > 12 ? ' …' : '') + '</p>'
     : '';
+  const scanning = !items.length && NSTOP.total && NSTOP.checked < NSTOP.total;
   const body = items.length
     ? '<ol class="nlist">' + items.map(nsRow).join('') + '</ol>'
-    : '<p class="nempty">지금 이 방면으로 다가오는 버스가 없습니다</p>';
+    : scanning
+      ? '<p class="nempty">경유 노선 ' + NSTOP.total + '개 중 ' + (NSTOP.checked || 0) + '개 확인 · 도착 정보를 채우는 중입니다</p>'
+      : '<p class="nempty">지금 이 방면으로 다가오는 버스가 없습니다</p>';
   return '<article class="ndir' + (items.length ? ' is-live' : '') + '">'
     + '<header><b class="ndir-nm">' + nsEsc((d.node && d.node.nm) || g.name) + (d.node && d.node.no ? '<i>No. ' + nsEsc(d.node.no) + '</i>' : '') + '</b>'
     + (dir ? '<span class="ndir-dir">' + nsEsc(dir) + '</span>' : '') + badge + '</header>'
