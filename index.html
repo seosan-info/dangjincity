@@ -830,6 +830,49 @@ footer .fnote{flex:1 1 100%;margin:0;font-size:11.5px;line-height:1.6;color:var(
 .nstop-note{margin:0 1px 8px;padding:6px 9px;border-radius:9px;background:#fff8ea;border:1px solid #f0e2c4;
   color:#7a5a12;font-size:11px;line-height:1.5;word-break:keep-all}
 .nstop-note button{padding:0;border:0;background:none;color:#7a5a12;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
+/* ── 정류장 이름 검색 · 주요 거점 칩 (위치 권한 없이도 TOP 3) ───── */
+.nstop-find{position:relative;margin:0 0 9px}
+.nstop-search{position:relative;display:block}
+.nstop-search>svg{position:absolute;left:9px;top:50%;margin-top:-8px;color:var(--muted2);pointer-events:none}
+.nstop-search input{width:100%;height:34px;padding:0 32px 0 31px;border:1px solid var(--line);border-radius:10px;
+  background:#fff;color:var(--ink);font:inherit;font-size:12.6px;letter-spacing:-.02em;-webkit-appearance:none;appearance:none}
+.nstop-search input::placeholder{color:var(--muted2)}
+.nstop-search input:focus{outline:2px solid var(--green);outline-offset:1px;border-color:var(--green)}
+.nstop-search input::-webkit-search-cancel-button{display:none}
+.nstop-qc{position:absolute;right:3px;top:50%;margin-top:-13px;width:26px;height:26px;display:none;
+  align-items:center;justify-content:center;border:0;border-radius:50%;background:#eef1ef;color:#5d6b63;
+  font-size:14px;line-height:1;cursor:pointer}
+.nstop-search.has-q .nstop-qc{display:flex}
+.nstop-sr{position:absolute;z-index:40;left:0;right:0;top:37px;margin:0;padding:4px;list-style:none;
+  background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 26px rgba(14,42,28,.18);
+  max-height:238px;overflow:auto;display:none}
+.nstop-sr.on{display:block}
+.nstop-sr li{margin:0}
+.nstop-sr button{display:flex;width:100%;align-items:baseline;gap:8px;justify-content:space-between;
+  padding:7px 8px;border:0;border-radius:8px;background:none;font:inherit;text-align:left;cursor:pointer}
+.nstop-sr button b{min-width:0;font-size:12.6px;font-weight:750;color:var(--ink);overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.nstop-sr button span{flex:0 0 auto;font-size:10.5px;color:var(--muted2);font-variant-numeric:tabular-nums}
+.nstop-sr .nsmsg{padding:8px;font-size:11.4px;line-height:1.55;color:var(--muted);word-break:keep-all}
+@media(hover:hover){.nstop-sr button:hover{background:#f2faf6}}
+.nstop-hubs{display:flex;gap:6px;overflow-x:auto;margin:7px 0 0;padding:0 0 2px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.nstop-hubs::-webkit-scrollbar{display:none}
+.nstop-hub{flex:0 0 auto;height:29px;padding:0 11px;border:1px solid var(--green-l);border-radius:999px;
+  background:#f2faf6;color:var(--green-d);font:inherit;font-size:11.6px;font-weight:750;letter-spacing:-.02em;
+  white-space:nowrap;cursor:pointer}
+.nstop-hub[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.nstop-hub:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.nstop-sel{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;margin:0 1px 8px;
+  font-size:11.8px;line-height:1.5;color:var(--muted);word-break:keep-all}
+.nstop-sel b{color:var(--ink);font-weight:800}
+.nstop-sel button{padding:0;border:0;background:none;color:var(--green-d);font:inherit;font-weight:750;
+  text-decoration:underline;cursor:pointer}
+.nstop-guide{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;margin:0 1px 8px;padding:6px 9px;
+  border-radius:9px;background:#fff8ea;border:1px solid #f0e2c4;font-size:11.4px;line-height:1.55;
+  color:#7a5a12;word-break:keep-all}
+.nstop-guide button{flex:0 0 auto;padding:3px 9px;border:1px solid #e3c98f;border-radius:999px;background:#fff;
+  color:#7a5a12;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
 
 /* ── 시간표 행 별표 · 즐겨찾기 색 (성연 페이지와 동일) ─────────── */
 .snfav{display:inline-flex;align-items:center;justify-content:center;width:15px;height:17px;margin-right:2px;
@@ -2075,14 +2118,6 @@ function renderCity(){
   const links = BUS.links || {};
   el.count.innerHTML = `<b>${BUS_SW.length}</b>개 순환노선 · <b>${BUS_NOS.size}</b>개 방면 노선 <span class="where">당진 시내버스</span>`;
   el.list.innerHTML = nsShell()
-    + busCard('실시간 도착 · 공식 시간표', '실시간',
-      `<div class="acts">
-         <a class="btn solid wide" href="${links.live_arrival_tago || '#'}" target="_blank" rel="noopener">${svg('pin')}당진시 전체 실시간 도착 (시내버스타요)</a>
-         <a class="btn" href="${links.official_timetable || '#'}" target="_blank" rel="noopener">시내권 시간표</a>
-         <a class="btn" href="${links.official_outer_timetable || '#'}" target="_blank" rel="noopener">시외·고속 시간표</a>
-       </div>
-       <p class="ttnote">${termEsc(links.realtime_note || '')}</p>`)
-    + busCard('요금 · 결제', '교통카드', fareTable())
     + busCard('시내권 순환노선', BUS_SW.length + '개', `<div class="tlist">${BUS_SW.map(sunhwanCard).join('')}</div>`)
     + busCard('방면별 노선', BUS_NOS.size + '개', departGroups())
     + busCard('주요 정류장', (BUS.stops || []).length + '곳', stopTable());
@@ -2742,9 +2777,21 @@ const NSTOP = {
   names: {},                                      /* nodeId → 정류장 이름 */
   busCache: {},                                   /* routeId → { t, items } 실시간 차량 위치 */
   heat: {},                                       /* routeId → 지난 회차 가장 가까운 차량의 남은 정거장 */
-  cursor: 0, cycle: 0, autos: 0, cur: null, checked: 0, total: 0, ticks: 0, fails: 0, ok: 0
+  cursor: 0, cycle: 0, autos: 0, cur: null, checked: 0, total: 0, ticks: 0, fails: 0, ok: 0,
+  pickKey: 'dangjincity_stop_sel',   /* 마지막으로 고른 정류장 */
+  mode: 'idle',                      /* idle | near(내 위치) | stop(고른 정류장) */
+  sel: null, denied: false, all: null
 };
 const NS_DEF = { lat: 36.8936, lng: 126.6291 };   /* 당진 시내 중심(당진시청) — 위치를 못 받을 때 */
+const NS_DEF_LABEL = '당진 시내 중심(당진시청)';
+/* 주요 거점 칩 — 화면에는 알기 쉬운 이름을, 조회에는 TAGO 정류장 이름을 쓴다 */
+const NS_HUBS = [
+  { t:'당진버스터미널', ns:['당진버스터미널'] },
+  { t:'구터미널', ns:['구터미널(새마을금고)', '구터미널(기업은행)', '구터미널(농협)'] },
+  { t:'당진시청', ns:['당진시청'] },
+  { t:'문예의전당', ns:['문예의전당'] },
+  { t:'당진종합병원', ns:['당진종합병원'] }
+];
 const nsEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const nsPad = n => (n < 10 ? '0' : '') + n;
 function nsClock(){ const d = new Date(Date.now() + 9 * 3600 * 1000); return nsPad(d.getUTCHours()) + ':' + nsPad(d.getUTCMinutes()); }
@@ -2819,7 +2866,9 @@ function nsStops(){
       }
     }
   } catch(e){}
-  return nsRaw('BusSttnInfoInqireService/getSttnNoList', { numOfRows:1000, pageNo:1 }).then(first => {
+  const firstPage = (tryN) => nsRaw('BusSttnInfoInqireService/getSttnNoList', { numOfRows:1000, pageNo:1 })
+    .catch(e => (tryN > 1 ? new Promise(r => setTimeout(r, 700)).then(() => firstPage(tryN - 1)) : Promise.reject(e)));
+  return firstPage(2).then(first => {
     const tot = nsTotal(first) || nsList(first).length;
     const pages = Math.max(1, Math.min(8, Math.ceil(tot / 1000)));
     const rest = [];
@@ -2909,6 +2958,136 @@ function nsSaved(){
 function nsSave(lat, lng, name){
   try { localStorage.setItem(NSTOP.key, JSON.stringify({ lat:lat, lng:lng, name:name || '', ts:Date.now() })); } catch(e){}
 }
+/* ── 정류장 이름 검색 · 거점 칩 → 그 정류장 기준 상행·하행 TOP 3 ────── */
+const nsNorm = s => String(s == null ? '' : s).replace(/\s+/g, '').toLowerCase();
+function nsSavedPick(){
+  try {
+    const r = JSON.parse(localStorage.getItem(NSTOP.pickKey) || 'null');
+    if (r && r.nm && isFinite(r.lat) && isFinite(r.lng)) return r;
+  } catch(e){}
+  return null;
+}
+function nsSavePick(o){
+  try { if (o) localStorage.setItem(NSTOP.pickKey, JSON.stringify(o)); else localStorage.removeItem(NSTOP.pickKey); } catch(e){}
+}
+function nsFindList(all, q){
+  const k = nsNorm(q);
+  if (!k) return [];
+  const starts = [], inner = [], seen = {};
+  all.forEach(s => {
+    const i = nsNorm(s.nm).indexOf(k);
+    if (i < 0 || seen[s.nm]) return;
+    seen[s.nm] = 1;
+    (i === 0 ? starts : inner).push(s);
+  });
+  return starts.concat(inner).slice(0, 8);
+}
+/* 같은 이름 = 상행·상대편 정류장(700m 안)을 한 묶음으로 */
+function nsStopGroup(all, st){
+  const nodes = all.filter(s => s.nm === st.nm && nsDistance(st.lat, st.lng, s.lat, s.lng) < 700)
+    .sort((a, b) => nsDistance(st.lat, st.lng, a.lat, a.lng) - nsDistance(st.lat, st.lng, b.lat, b.lng));
+  const list = (nodes.length ? nodes : [st]).map(s => ({ id:s.id, nm:s.nm, no:s.no, distance:0, lat:s.lat, lng:s.lng, live:0 }));
+  return { name: st.nm, distance: 0, nodes: list, live: false };
+}
+/* 거점 칩 → 이름이 같은 정류장들(예: 구터미널 3곳)을 모두 묶는다 */
+function nsHubGroup(all, hub){
+  const nodes = [], seen = {};
+  hub.ns.forEach(nm => all.forEach(s => {
+    if (s.nm !== nm || seen[s.id]) return;
+    seen[s.id] = 1;
+    nodes.push({ id:s.id, nm:s.nm, no:s.no, distance:0, lat:s.lat, lng:s.lng, live:0 });
+  }));
+  return { name: hub.t, distance: 0, nodes: nodes, live: false };
+}
+function nsHubState(){
+  const box = document.querySelector('.nstop-hubs');
+  if (!box) return;
+  const cur = (NSTOP.mode === 'stop' && NSTOP.sel) ? NSTOP.sel.hub : '';
+  Array.prototype.forEach.call(box.querySelectorAll('[data-ns-hub]'), b => {
+    const h = NS_HUBS[Number(b.getAttribute('data-ns-hub'))];
+    b.setAttribute('aria-pressed', (h && h.t === cur) ? 'true' : 'false');
+  });
+}
+/* 고른 정류장(또는 거점)으로 전환 */
+function nsPickStop(st){
+  const box = document.getElementById('nstopBody');
+  NSTOP.mode = 'stop';
+  NSTOP.sel = { nm: st.nm, id: st.id || '', label: st.label || st.nm, hub: (st.hub && st.hub.t) || '', lat: st.lat, lng: st.lng };
+  NSTOP.groups = []; NSTOP.gi = 0; NSTOP.dirs = []; NSTOP.at = null; NSTOP.auto = false; NSTOP.note = '';
+  NSTOP.denied = false;
+  nsSavePick(NSTOP.sel);
+  nsBar('‘' + (st.label || st.nm) + '’ 도착정보를 확인하는 중…', true);
+  if (box) box.innerHTML = '<p class="nstop-wait">정류장 정보를 불러오는 중…</p>';
+  nsHubState();
+  nsStops().then(all => {
+    NSTOP.all = all;
+    const g = st.hub ? nsHubGroup(all, st.hub) : nsStopGroup(all, st);
+    if (!g.nodes.length) throw new Error('no node');
+    NSTOP.groups = [g];
+    /* 새 정류장 → 노선별 열기(heat)·회전 위치 초기화 */
+    NSTOP.gen++; NSTOP.busy = false; NSTOP.heat = {}; NSTOP.cursor = 0; NSTOP.autos = 0;
+    nstopLoad(false);
+    nstopStart();
+  }).catch(() => {
+    nsBar('정류장 정보를 불러오지 못했습니다', true);
+    if (box) box.innerHTML = '<p class="nstop-empty">정류장 정보를 불러오지 못했습니다. '
+      + '<button type="button" class="nstop-link" data-ns-retry>내 위치로 찾기</button></p>';
+  });
+}
+function nsSearchPaint(){
+  const sr = document.getElementById('nstopSr');
+  const q = document.getElementById('nstopQ');
+  if (!sr || !q) return;
+  if (!nsNorm(q.value)){ sr.classList.remove('on'); sr.innerHTML = ''; return; }
+  const paint = all => {
+    const list = nsFindList(all, q.value);
+    if (!list.length){
+      sr.innerHTML = '<li class="nsmsg">‘' + nsEsc(q.value) + '’ 이름의 정류장이 없습니다. 다른 낱말로 찾아보세요.</li>';
+      sr.classList.add('on');
+      return;
+    }
+    sr.innerHTML = list.map(s => '<li><button type="button" data-ns-stop="' + nsEsc(s.id) + '">'
+      + '<b>' + nsEsc(s.nm) + '</b><span>' + (s.no ? 'No. ' + nsEsc(s.no) : '') + '</span></button></li>').join('');
+    sr.classList.add('on');
+  };
+  if (NSTOP.all && NSTOP.all.length) return paint(NSTOP.all);
+  sr.innerHTML = '<li class="nsmsg">정류장 목록을 불러오는 중…</li>';
+  sr.classList.add('on');
+  nsStops().then(all => { NSTOP.all = all; if (q.value) paint(all); })
+    .catch(() => { sr.innerHTML = '<li class="nsmsg">정류장 목록을 불러오지 못했습니다. 잠시 뒤 다시 입력해 주세요.</li>'; });
+}
+function nsSearchClose(){
+  const sr = document.getElementById('nstopSr');
+  if (sr) sr.classList.remove('on');
+  const q = document.getElementById('nstopQ');
+  if (q) q.setAttribute('aria-expanded', 'false');
+}
+function nsHubPick(i){
+  const hub = NS_HUBS[i];
+  if (!hub) return;
+  const go = all => {
+    NSTOP.all = all;
+    let first = null;
+    for (const nm of hub.ns){ first = all.filter(s => s.nm === nm)[0]; if (first) break; }
+    if (!first){ nsBar('거점 정류장을 찾지 못했습니다', true); return; }
+    nsPickStop({ nm:first.nm, id:first.id, label:hub.t, hub:hub, lat:first.lat, lng:first.lng });
+  };
+  if (NSTOP.all && NSTOP.all.length) return go(NSTOP.all);
+  nsBar('‘' + hub.t + '’ 정류장을 찾는 중…', true);
+  nsStops().then(go)
+    .catch(() => { nsBar('정류장 목록을 불러오지 못했습니다 · 잠시 뒤 다시 눌러 주세요', true); });
+}
+/* 위치 권한이 이미 차단된 브라우저면 기본 중심지 주변을 먼저 보여준다 */
+function nsDeniedStart(){
+  if (!navigator.permissions || !navigator.permissions.query) return;
+  try {
+    navigator.permissions.query({ name:'geolocation' }).then(p => {
+      if (p.state !== 'denied') return;
+      NSTOP.denied = true;
+      nstopNearby(NS_DEF.lat, NS_DEF.lng, true, '위치 권한이 차단되어 ' + NS_DEF_LABEL + ' 기준으로 보여드립니다.');
+    }).catch(() => {});
+  } catch(e){}
+}
 function nsShell(){
   return '<section class="nstop" id="nstop" aria-labelledby="nstopT">'
     + '<p class="nstop-live" id="nstopLive"><i class="live-dot" aria-hidden="true"></i><b>실시간</b> '
@@ -2917,7 +3096,17 @@ function nsShell(){
     + '<div class="nstop-h"><h2 id="nstopT"><span aria-hidden="true">📍</span>내 위치 가까운 버스정류장'
     + '<span class="nstop-top">상행·하행 TOP 3</span></h2>'
     + '<div class="nstop-tools"><button class="nstop-rf" type="button" id="nstopRf">📍 내 위치로 찾기</button></div></div>'
-    + '<div id="nstopBody"><p class="nstop-idle">‘내 위치로 찾기’를 누르면 가장 가까운 정류장의 상행·하행 두 곳과 '
+    + '<div class="nstop-find">'
+    + '<div class="nstop-search" id="nstopSearch">'
+    + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m15.7 15.7 4.6 4.6"/></svg>'
+    + '<input id="nstopQ" type="search" inputmode="search" autocomplete="off" placeholder="정류장 이름으로 찾기 (예: 터미널, 시청)" aria-label="정류장 이름 검색" aria-expanded="false" aria-controls="nstopSr">'
+    + '<button class="nstop-qc" type="button" id="nstopQc" aria-label="검색어 지우기">×</button>'
+    + '<ul class="nstop-sr" id="nstopSr" role="listbox" aria-label="정류장 검색 결과"></ul>'
+    + '</div>'
+    + '<div class="nstop-hubs" role="group" aria-label="주요 거점 정류장">'
+    + NS_HUBS.map((h, i) => '<button type="button" class="nstop-hub" data-ns-hub="' + i + '" aria-pressed="false">' + nsEsc(h.t) + '</button>').join('')
+    + '</div></div>'
+    + '<div id="nstopBody"><p class="nstop-idle">거점을 고르거나 정류장 이름으로 찾으면, 위치 권한 없이도 '
     + '지금 오는 버스 TOP 3를 보여드립니다.</p></div>'
     + '<p class="nstop-upd">최종 업데이트 <b id="nstopAt">—</b></p>'
     + '</section>';
@@ -2973,7 +3162,7 @@ function nsCard(d, g){
     ? '<ol class="nlist">' + items.map(nsRow).join('') + '</ol>'
     : '<p class="nempty">지금 이 방면으로 다가오는 버스가 없습니다</p>';
   return '<article class="ndir' + (items.length ? ' is-live' : '') + '">'
-    + '<header><b class="ndir-nm">' + nsEsc(g.name) + (d.node && d.node.no ? '<i>No. ' + nsEsc(d.node.no) + '</i>' : '') + '</b>'
+    + '<header><b class="ndir-nm">' + nsEsc((d.node && d.node.nm) || g.name) + (d.node && d.node.no ? '<i>No. ' + nsEsc(d.node.no) + '</i>' : '') + '</b>'
     + (dir ? '<span class="ndir-dir">' + nsEsc(dir) + '</span>' : '') + badge + '</header>'
     + body + foot + '</article>';
 }
@@ -2989,11 +3178,20 @@ function nstopPaint(){
   } else if (NSTOP.note){
     note = '<p class="nstop-note">' + nsEsc(NSTOP.note) + '</p>';
   }
-  const chips = '<div class="nstop-chips" role="group" aria-label="가까운 정류장">' + NSTOP.groups.map(nsChip).join('') + '</div>';
+  const chips = NSTOP.mode === 'near'
+    ? '<div class="nstop-chips" role="group" aria-label="가까운 정류장">' + NSTOP.groups.map(nsChip).join('') + '</div>'
+    : '';
+  const guide = NSTOP.denied
+    ? '<p class="nstop-guide"><span>🔒 위치 차단 시: 주소창 자물쇠/설정 → 위치 허용</span>'
+      + '<button type="button" data-ns-retry>위치 다시 확인</button></p>' : '';
+  const selLine = (NSTOP.mode === 'stop' && NSTOP.sel)
+    ? '<p class="nstop-sel">고른 정류장 <b>' + nsEsc(NSTOP.sel.label || NSTOP.sel.nm) + '</b> 기준 TOP 3 · '
+      + '<button type="button" data-ns-back>📍 내 위치로 돌아가기</button></p>' : '';
   const cards = NSTOP.dirs.length
     ? '<div class="nstop-grid">' + NSTOP.dirs.map(d => nsCard(d, g)).join('') + '</div>'
     : '<p class="nstop-wait">도착 정보를 확인하는 중…</p>';
-  box.innerHTML = note + chips + cards;
+  box.innerHTML = guide + note + selLine + chips + cards;
+  nsHubState();
   const at = document.getElementById('nstopAt');
   if (at) at.textContent = NSTOP.at || '—';
   const any = NSTOP.dirs.some(d => d.res && d.res.items && d.res.items.length);
@@ -3009,6 +3207,7 @@ function nstopPaint(){
 /* 내 위치 → 가까운 정류장 묶음(같은 이름 = 상행·하행) */
 function nstopNearby(lat, lng, silent, note){
   NSTOP.lat = lat; NSTOP.lng = lng; NSTOP.note = note || '';
+  NSTOP.mode = 'near'; NSTOP.sel = null;
   NSTOP.gen++; NSTOP.busy = false;
   NSTOP.dirs = []; NSTOP.at = null; NSTOP.auto = false;
   nsBar(silent ? '최근 위치 기준으로 정류장을 찾는 중…' : '현재 위치에서 가까운 정류장을 찾는 중…', true);
@@ -3029,7 +3228,7 @@ function nstopNearby(lat, lng, silent, note){
     });
     groups.sort((a, b) => a.distance - b.distance);
     NSTOP.groups = groups.slice(0, 8);
-    nsSave(lat, lng, NSTOP.groups[0] ? NSTOP.groups[0].name : '');
+    if (!NSTOP.denied) nsSave(lat, lng, NSTOP.groups[0] ? NSTOP.groups[0].name : '');
     if (!NSTOP.groups.length) throw new Error('no stops');
     /* 새 위치 → 노선별 열기(heat)·회전 위치 초기화 */
     NSTOP.heat = {}; NSTOP.cursor = 0; NSTOP.autos = 0;
@@ -3267,6 +3466,7 @@ function nstopLoad(silent){
 function nstopPick(i){
   if (!NSTOP.groups[i] || i === NSTOP.gi) return;
   NSTOP.gi = i;
+  NSTOP.mode = 'near';
   NSTOP.note = '';
   NSTOP.auto = false;
   NSTOP.autos = 1;          /* 사용자가 고른 정류장은 자동 전환하지 않는다 */
@@ -3283,13 +3483,16 @@ function nstopLocate(){
   nsBar('현재 위치를 확인하는 중…', true);
   navigator.geolocation.getCurrentPosition(p => {
     if (btn) btn.disabled = false;
+    NSTOP.denied = false;
+    nsSavePick(null);
     nstopNearby(p.coords.latitude, p.coords.longitude, false);
   }, err => {
     if (btn) btn.disabled = false;
     const c = err && err.code;
-    const msg = c === 1 ? '위치 권한이 꺼져 있어 당진 시내 중심(당진시청) 기준으로 보여드립니다. 주소창의 위치 권한을 허용하면 내 위치 기준으로 바뀝니다.'
-      : c === 3 ? '위치 확인 시간이 초과됐습니다 · 당진 시내 중심(당진시청) 기준으로 보여드립니다. 다시 눌러 주세요.'
-      : '위치를 확인하지 못해 당진 시내 중심(당진시청) 기준으로 보여드립니다.';
+    NSTOP.denied = (c === 1);
+    const msg = c === 1 ? NS_DEF_LABEL + ' 기준으로 보여드립니다.'
+      : c === 3 ? '위치 확인 시간이 초과됐습니다 · ' + NS_DEF_LABEL + ' 기준으로 보여드립니다.'
+      : '위치를 확인하지 못해 ' + NS_DEF_LABEL + ' 기준으로 보여드립니다.';
     nstopNearby(NS_DEF.lat, NS_DEF.lng, false, msg);
   }, { enableHighAccuracy:true, timeout:10000, maximumAge:60000 });
 }
@@ -3320,14 +3523,80 @@ function nstopBind(){
     body.addEventListener('click', e => {
       const chip = e.target.closest('[data-ns-g]');
       if (chip){ nstopPick(Number(chip.dataset.nsG)); return; }
-      if (e.target.closest('[data-ns-retry]')) nstopLocate();
+      if (e.target.closest('[data-ns-back]')){ nsSavePick(null); NSTOP.denied = false; NSTOP.mode = 'idle'; nstopLocate(); return; }
+      if (e.target.closest('[data-ns-retry]')){ NSTOP.denied = false; nstopLocate(); return; }
+    });
+  }
+  const q = document.getElementById('nstopQ');
+  const qw = document.getElementById('nstopSearch');
+  if (q && !q.dataset.nsBound){
+    q.dataset.nsBound = '1';
+    q.addEventListener('input', () => {
+      if (qw) qw.classList.toggle('has-q', !!q.value);
+      q.setAttribute('aria-expanded', q.value ? 'true' : 'false');
+      nsSearchPaint();
+    });
+    q.addEventListener('focus', nsSearchPaint);
+    q.addEventListener('keydown', e => {
+      if (e.key === 'Escape'){ nsSearchClose(); q.blur(); }
+      else if (e.key === 'Enter'){
+        const b = document.querySelector('#nstopSr button[data-ns-stop]');
+        if (b){ e.preventDefault(); b.click(); }
+      }
+    });
+  }
+  const qc = document.getElementById('nstopQc');
+  if (qc && !qc.dataset.nsBound){
+    qc.dataset.nsBound = '1';
+    qc.addEventListener('click', () => {
+      if (q){ q.value = ''; q.focus(); }
+      if (qw) qw.classList.remove('has-q');
+      nsSearchClose();
+    });
+  }
+  const sr = document.getElementById('nstopSr');
+  if (sr && !sr.dataset.nsBound){
+    sr.dataset.nsBound = '1';
+    sr.addEventListener('click', e => {
+      const b = e.target.closest('[data-ns-stop]');
+      if (!b) return;
+      const id = b.getAttribute('data-ns-stop');
+      const st = (NSTOP.all || []).filter(s => s.id === id)[0];
+      if (!st) return;
+      nsSearchClose();
+      if (q){ q.value = ''; }
+      if (qw) qw.classList.remove('has-q');
+      nsPickStop({ nm:st.nm, id:st.id, lat:st.lat, lng:st.lng });
+    });
+  }
+  const hubs = document.querySelector('.nstop-hubs');
+  if (hubs && !hubs.dataset.nsBound){
+    hubs.dataset.nsBound = '1';
+    hubs.addEventListener('click', e => {
+      const b = e.target.closest('[data-ns-hub]');
+      if (b) nsHubPick(Number(b.getAttribute('data-ns-hub')));
+    });
+  }
+  if (!document.documentElement.dataset.nsOutside){
+    document.documentElement.dataset.nsOutside = '1';
+    document.addEventListener('click', e => {
+      if (e.target.closest && e.target.closest('.nstop-find')) return;
+      nsSearchClose();
     });
   }
   if (NSTOP.groups.length) nstopPaint();
   else {
-    const sv = nsSaved();
-    if (sv) nstopNearby(sv.lat, sv.lng, true);
+    const p = nsSavedPick();
+    if (p){
+      const hb = p.hub ? NS_HUBS.filter(h => h.t === p.hub)[0] : null;
+      nsPickStop({ nm:p.nm, id:p.id, label:p.label, hub:hb || null, lat:p.lat, lng:p.lng });
+    } else {
+      const sv = nsSaved();
+      if (sv) nstopNearby(sv.lat, sv.lng, true);
+      else nsDeniedStart();
+    }
   }
+  nsHubState();
   nstopStart();
 }
 
