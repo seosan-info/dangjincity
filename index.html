@@ -2825,9 +2825,10 @@ function nsStops(){
 /* 당진 전체 노선의 경유 정류장 순서(bus_index.json) — 한 번 받아 메모리에 둔다.
    rev: 정류장 → [[routeId, nodeord], ...] / byName: 노선번호 → [routeId, ...] */
 const BIDX = { p:null, d:null, rev:null, byName:null, stops:null };
+const BIDX_VER = '2';        /* bus_index.json을 다시 만들면 이 값을 올려 브라우저 캐시를 비운다 */
 function nsIndex(){
   if (BIDX.p) return BIDX.p;
-  BIDX.p = fetch('./bus_index.json')
+  BIDX.p = fetch('./bus_index.json?v=' + BIDX_VER)
     .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(d => {
       if (!d || !d.routes) throw new Error('bad index');
