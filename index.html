@@ -3008,6 +3008,17 @@ function nsHubState(){
     b.setAttribute('aria-pressed', (h && h.t === cur) ? 'true' : 'false');
   });
 }
+/* 정류장 목록 — bus_index.json(전체 2,332곳)을 먼저 읽어 빠짐없이 쓴다 */
+function nsLoadStops(){
+  return (typeof nsIndex === 'function' ? nsIndex().catch(() => null) : Promise.resolve(null))
+    .then(() => nsStops())
+    .then(v => {
+      let all = v;
+      if (typeof BIDX !== 'undefined' && BIDX.stops && BIDX.stops.length > all.length) all = BIDX.stops;
+      NSTOP.all = all;
+      return all;
+    });
+}
 /* 고른 정류장(또는 거점)으로 전환 */
 function nsPickStop(st){
   const box = document.getElementById('nstopBody');
@@ -3019,7 +3030,7 @@ function nsPickStop(st){
   nsBar('‘' + (st.label || st.nm) + '’ 도착정보를 확인하는 중…', true);
   if (box) box.innerHTML = '<p class="nstop-wait">정류장 정보를 불러오는 중…</p>';
   nsHubState();
-  nsStops().then(all => {
+  nsLoadStops().then(all => {
     NSTOP.all = all;
     const g = st.hub ? nsHubGroup(all, st.hub) : nsStopGroup(all, st);
     if (!g.nodes.length) throw new Error('no node');
@@ -3053,7 +3064,7 @@ function nsSearchPaint(){
   if (NSTOP.all && NSTOP.all.length) return paint(NSTOP.all);
   sr.innerHTML = '<li class="nsmsg">정류장 목록을 불러오는 중…</li>';
   sr.classList.add('on');
-  nsStops().then(all => { NSTOP.all = all; if (q.value) paint(all); })
+  nsLoadStops().then(all => { if (q.value) paint(all); })
     .catch(() => { sr.innerHTML = '<li class="nsmsg">정류장 목록을 불러오지 못했습니다. 잠시 뒤 다시 입력해 주세요.</li>'; });
 }
 function nsSearchClose(){
@@ -3074,7 +3085,7 @@ function nsHubPick(i){
   };
   if (NSTOP.all && NSTOP.all.length) return go(NSTOP.all);
   nsBar('‘' + hub.t + '’ 정류장을 찾는 중…', true);
-  nsStops().then(go)
+  nsLoadStops().then(go)
     .catch(() => { nsBar('정류장 목록을 불러오지 못했습니다 · 잠시 뒤 다시 눌러 주세요', true); });
 }
 /* 위치 권한이 이미 차단된 브라우저면 기본 중심지 주변을 먼저 보여준다 */
