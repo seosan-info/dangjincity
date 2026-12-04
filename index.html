@@ -3406,13 +3406,11 @@ function nsCard(d, g){
   /* '확인 중'은 실제로 조회가 도는 동안만. 한 바퀴 끝나고 0건이면 없는 것으로 보여 준다
      (경유 노선이 많은 정류장은 회차마다 12개씩 돌아가며 확인하므로 checked<total이 계속 남는다) */
   const scanning = !items.length && NSTOP.busy && !NSTOP.at;
-  const partTxt = (NSTOP.checked && NSTOP.checked < NSTOP.total)
-    ? ' · 노선 ' + NSTOP.total + '개 중 ' + NSTOP.checked + '개 확인' : '';
   const body = items.length
     ? '<ol class="nlist">' + items.map(nsRow).join('') + '</ol>'
     : scanning
       ? '<p class="nempty">경유 노선 ' + NSTOP.total + '개 중 ' + (NSTOP.checked || 0) + '개 확인 · 도착 정보를 채우는 중입니다</p>'
-      : '<p class="nempty">' + nsNoBusText() + partTxt + '</p>';
+      : '<p class="nempty">' + nsNoBusText() + '</p>';
   return '<article class="ndir' + (items.length ? ' is-live' : '') + '">'
     + '<header><button type="button" class="ndir-nm" data-stop-map data-nm="' + nsEsc((d.node && d.node.nm) || g.name)
     + '" data-no="' + nsEsc((d.node && d.node.no) || '') + '" data-lat="' + (d.node && d.node.lat != null ? d.node.lat : '')
@@ -3460,9 +3458,9 @@ function nstopPaint(){
   else if (any) nsBar('실시간 차량 위치로 계산한 도착 순서' + part, false);
   else if (NSTOP.busy && !NSTOP.at) nsBar('도착 정보를 확인하는 중…', true);
   else if (NSTOP.fails) nsBar('일부 노선 정보를 받지 못했습니다 · 30초 뒤 다시 확인합니다', true);
-  else if (!NSTOP.dirs.some(d => d.res && d.res.veh)) nsBar(nsNight()
+  else if (!NSTOP.dirs.some(d => d.res && d.res.veh)) nsBar((nsNight()
     ? '현재 운행 중인 버스 없음 · 운행 종료 시간대일 수 있습니다'
-    : '확인한 노선에 실시간 차량 위치가 잡히지 않습니다 · 잠시 후 다시 확인', true);
+    : '확인한 노선에 실시간 차량 위치가 잡히지 않습니다 · 잠시 후 다시 확인') + part, true);
   else nsBar('지금 이 방면으로 오는 버스 없음' + (part || ' · 노선 ' + (NSTOP.total || 0) + '개 확인'), true);
 }
 /* 내 위치 → 가까운 정류장 묶음(같은 이름 = 상행·하행) */
