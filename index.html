@@ -221,6 +221,25 @@ html.docked .toolbar{top:var(--dock-h,46px)}
 .specs b{flex:0 0 auto;font-size:10.8px;font-weight:750;color:var(--muted);letter-spacing:.01em;
   background:#f3f5f0;border-radius:5px;padding:1px 6px}
 
+/* ── 위치 차단 안내 알람 ────────────────────────────────────────
+   브라우저가 이미 위치를 막아 시스템 허용 창이 뜨지 않을 때, 기본 alert 대신
+   사이트 톤에 맞춘 가운데 카드로 띄운다. 확인·바깥 클릭·Esc로 닫힌다. */
+.locmodal{position:fixed;inset:0;z-index:150;display:flex;align-items:center;justify-content:center;padding:22px}
+.locmodal[hidden]{display:none}
+.locmodal-back{position:absolute;inset:0;background:rgba(12,20,16,.5)}
+.locmodal-card{position:relative;z-index:1;width:100%;max-width:328px;padding:22px 20px 18px;border-radius:18px;
+  background:#fff;box-shadow:0 18px 46px rgba(12,24,18,.28);text-align:center;animation:locpop .16s ease-out}
+@keyframes locpop{from{transform:translateY(8px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+.locmodal-ico{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 12px;border-radius:50%;
+  background:#fdf3e2;font-size:21px;line-height:1}
+.locmodal-card h2{margin:0 0 8px;font-size:16.5px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+.locmodal-t{margin:0 0 16px;font-size:12.8px;line-height:1.62;color:var(--ink2);letter-spacing:-.01em;word-break:keep-all}
+.locmodal-t b{font-weight:800;color:var(--ink);background:#f4f7f3;padding:0 3px;border-radius:4px}
+.locmodal-ok{width:100%;height:44px;border:0;border-radius:12px;background:var(--green);color:#fff;
+  font:inherit;font-size:14.5px;font-weight:800;letter-spacing:-.02em;cursor:pointer;box-shadow:0 5px 14px rgba(31,107,82,.22)}
+@media(hover:hover){.locmodal-ok:hover{background:var(--green-d)}}
+.locmodal-ok:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+
 /* ── 버스노선표: 방향 배지 + 접기/펼치기 ───────────────── */
 .xdir{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:7px;color:#fff;
   font-size:11.2px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;box-shadow:0 1px 2px rgba(22,33,28,.12)}
@@ -1236,6 +1255,50 @@ body.lock{overflow:hidden}
   .hero-cta .go,.hero-cta .report{padding:9px 14px;font-size:13.4px;gap:6px;line-height:1.2}
   .hero-cta .go svg,.hero-cta .report svg{width:15px;height:15px}
 }
+
+/* ── 상단 리틀리 띠: 크기·가독성 확대 + 은은한 반짝임 (2026-12-05 공통 업데이트) ──
+   · 링크(https://litt.ly/coupanghalin)·새 탭 열기 동작은 그대로 두고 모양만 키운다.
+   · 띠 위를 천천히 지나가는 흰 빛 한 줄(shimmer)과 '보러가기' 알약의 옅은 번짐을 더한다.
+   · 움직임을 줄여 달라 한 사용자(prefers-reduced-motion)에게는 애니메이션을 켜지 않는다. */
+.dealdock{overflow:hidden}
+.dealdock::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;will-change:transform;
+  background:linear-gradient(104deg,rgba(255,255,255,0) 34%,rgba(255,255,255,.30) 46%,rgba(255,255,255,.13) 55%,rgba(255,255,255,0) 68%);
+  transform:translateX(-130%);animation:dockShine 7s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes dockShine{0%,58%{transform:translateX(-130%)}82%,100%{transform:translateX(130%)}}
+.dealdock .dl-in{position:relative;z-index:2;padding:9px 14px;gap:8px;min-height:56px}
+.dealdock b{font-size:13.4px;line-height:1.36}
+.dealdock .db-cta{font-size:11.8px;padding:3px 11px;gap:4px;animation:ctaGlow 4.6s ease-in-out infinite}
+.dealdock .db-cta svg{width:11px;height:11px}
+@keyframes ctaGlow{0%,100%{box-shadow:0 1px 5px rgba(90,20,8,.2)}
+  50%{box-shadow:0 0 0 3px rgba(255,255,255,.16),0 1px 9px rgba(90,20,8,.24)}}
+:root{--dock-h:56px}
+@media(max-width:860px){
+  :root{--dock-h:52px}
+  .dealdock .dl-in{padding:8px 12px;gap:7px;min-height:52px}
+  .dealdock b{font-size:12.6px;line-height:1.32}
+  .dealdock .db-cta{font-size:11px;padding:2px 9px}
+}
+@media(min-width:621px) and (max-width:860px){
+  :root{--dock-h:44px}
+  .dealdock .dl-in{padding:8px 14px;min-height:44px}
+  .dealdock b{font-size:13px;line-height:1.28}
+  .dealdock .db-cta{font-size:11.4px;padding:3px 10px}
+}
+@media(max-width:400px){
+  .dealdock .dl-in{padding:8px 10px;gap:6px;min-height:54px}
+  .dealdock b{font-size:12.2px;line-height:1.32}
+  .dealdock .db-cta{font-size:10.6px;padding:2px 8px}
+}
+@media(min-width:861px){
+  :root{--dock-h:46px}
+  .dealdock .dl-in{padding:8px 16px;min-height:46px}
+  .dealdock b{font-size:14.2px;line-height:1.26}
+  .dealdock .db-cta{font-size:12.2px;padding:3px 10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .dealdock::after{animation:none;opacity:0}
+  .dealdock .db-cta{animation:none}
+}
 </style>
 </head>
 <body>
@@ -1305,6 +1368,16 @@ body.lock{overflow:hidden}
     <p class="fnote">상단 할인정보 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.</p>
   </div>
 </footer>
+
+<div class="locmodal" id="locmodal" role="dialog" aria-modal="true" aria-labelledby="locmodalT" aria-describedby="locmodalD" hidden>
+  <div class="locmodal-back" data-locclose="1"></div>
+  <div class="locmodal-card">
+    <p class="locmodal-ico" aria-hidden="true">📍</p>
+    <h2 id="locmodalT">위치가 차단되어 있어요</h2>
+    <p class="locmodal-t" id="locmodalD">브라우저에서 위치가 차단되어 있어 허용 창이 다시 뜨지 않아요.<br>주소창 옆 <b>자물쇠(사이트 설정)</b> → <b>위치</b>를 ‘허용’으로 바꿔 주세요.</p>
+    <button class="locmodal-ok" type="button" id="locmodalOk">확인</button>
+  </div>
+</div>
 
 <div class="smodal" id="smodal" role="dialog" aria-modal="true" aria-labelledby="smtitle" hidden>
   <div class="sm-back" data-sclose="1"></div>
@@ -2254,7 +2327,7 @@ function fareTable(){
 }
 function renderCity(){
   const links = BUS.links || {};
-  el.count.innerHTML = `<b>${BUS_SW.length}</b>개 순환노선 · <b>${BUS_NOS.size}</b>개 방면 노선 <span class="where">당진 시내버스</span>`;
+  el.count.innerHTML = '';   /* 버스 탭은 상단 요약 없이 '최종 업데이트' 한 줄만 */
   el.list.innerHTML = nsShell()
     + busCard('시내권 순환노선', BUS_SW.length + '개', `<div class="tlist">${BUS_SW.map(sunhwanCard).join('')}</div>`)
     + busCard('방면별 노선', BUS_NOS.size + '개', departGroups())
@@ -3004,7 +3077,7 @@ const NSTOP = {
   stopsKey: 'dangjincity_stops_v1',
   gen: 0,                                         /* 위치를 바꿀 때마다 올려 이전 계산 결과를 버린다 */
   groups: [], gi: 0, dirs: [], lat: null, lng: null,
-  busy: false, timer: null, at: null, note: '', auto: false,
+  busy: false, timer: null, at: null, note: '', auto: false, autoTried: false,
   names: {},                                      /* nodeId → 정류장 이름 */
   busCache: {},                                   /* routeId → { t, items } 실시간 차량 위치 */
   heat: {},                                       /* routeId → 지난 회차 가장 가까운 차량의 남은 정거장 */
@@ -3325,16 +3398,90 @@ function nsHubPick(i){
   nsLoadStops().then(go)
     .catch(() => { nsBar('정류장 목록을 불러오지 못했습니다 · 잠시 뒤 다시 눌러 주세요', true); });
 }
-/* 위치 권한이 이미 차단된 브라우저면 기본 중심지 주변을 먼저 보여준다 */
-function nsDeniedStart(){
-  if (!navigator.permissions || !navigator.permissions.query) return;
-  try {
-    navigator.permissions.query({ name:'geolocation' }).then(p => {
-      if (p.state !== 'denied') return;
-      NSTOP.denied = true;
-      nstopNearby(NS_DEF.lat, NS_DEF.lng, true, '위치 권한이 차단되어 ' + NS_DEF_LABEL + ' 기준으로 보여드립니다.');
-    }).catch(() => {});
-  } catch(e){}
+/* ── 위치 조회 · 차단 안내 알람 ────────────────────────────────────
+   자동 진입과 '📍 내 위치로 찾기' 버튼이 같은 nsGeoRun 을 쓴다.
+   · 버튼은 권한 상태와 상관없이 항상 getCurrentPosition 을 부른다.
+     아직 묻지 않은 상태(prompt)면 이 호출이 브라우저 허용 창을 띄운다.
+   · 브라우저가 이미 막아(denied) 시스템 창이 뜨지 않고 곧바로 거부(code 1)되면,
+     버튼으로 부른 경우에만 자물쇠 → 사이트 설정 안내 알람을 띄운다. 상단 안내 카드는 두지 않는다.
+   · 탭 진입 자동 동작에서 거부·실패하면 팝업 없이 거점 버튼·검색창만 남긴다. */
+const LM = { on:false, prev:null };
+function nsLocAlarm(){
+  const m = document.getElementById('locmodal');
+  if (!m || !m.hidden) return;
+  LM.prev = document.activeElement;
+  m.hidden = false;
+  document.body.classList.add('lock');
+  LM.on = true;
+  const ok = document.getElementById('locmodalOk');
+  if (ok){ try { ok.focus(); } catch(e){} }
+}
+function nsLocAlarmClose(){
+  const m = document.getElementById('locmodal');
+  if (!m || m.hidden) return;
+  m.hidden = true;
+  document.body.classList.remove('lock');
+  LM.on = false;
+  if (LM.prev && LM.prev.focus){ try { LM.prev.focus(); } catch(e){} }
+  LM.prev = null;
+}
+function nsGeoRun(manual){
+  const btn = document.getElementById('nstopRf');
+  if (!navigator.geolocation){
+    nsBar('이 브라우저에서는 위치 기능을 쓸 수 없어요 · 거점이나 정류장 이름으로 찾아보세요', false);
+    return;
+  }
+  if (btn) btn.disabled = true;
+  nsBar('현재 위치를 확인하는 중…', true);
+  navigator.geolocation.getCurrentPosition(p => {
+    if (btn) btn.disabled = false;
+    NSTOP.denied = false;
+    nsSavePick(null);
+    nstopNearby(p.coords.latitude, p.coords.longitude, false);
+  }, err => {
+    if (btn) btn.disabled = false;
+    const c = err && err.code;
+    NSTOP.denied = (c === 1);
+    if (c === 1){
+      /* 시스템 허용 창이 다시 뜨지 않는 차단 상태 — 버튼으로 불렀을 때만 알람 */
+      if (manual) nsLocAlarm();
+      else nsBar('거점을 고르거나 정류장 이름으로 찾아보세요', false);
+      return;
+    }
+    const msg = c === 3 ? '위치 확인이 늦어져 ' + NS_DEF_LABEL + ' 기준으로 보여드립니다.'
+      : '위치를 확인하지 못해 ' + NS_DEF_LABEL + ' 기준으로 보여드립니다.';
+    const sv = nsSaved();
+    if (sv) nstopNearby(sv.lat, sv.lng, true, msg);
+    else nstopNearby(NS_DEF.lat, NS_DEF.lng, false, msg);
+  }, { enableHighAccuracy:true, timeout:9000, maximumAge:60000 });
+}
+/* 버스노선표 탭을 열면 버튼 없이 한 번, 내 위치로 가까운 정류장·실시간 도착을 채운다.
+   · 세션당 1회(NSTOP.autoTried) — 탭을 오갈 때마다 같은 위치 요청을 반복하지 않는다.
+     수동 '📍 내 위치로 찾기' 버튼은 언제나 다시 동작한다.
+   · 이미 목록이 있거나 사용자가 고른 정류장(nsSavedPick)이 있으면 그 선택을 그대로 둔다.
+   · 허용(granted)이면 조용히 조회하고, 물어보는 상태(prompt)면 이 진입을 계기로 1회 요청한다.
+   · 차단(denied)이면 안내 카드 없이 거점 버튼·검색창만 깔끔히 남긴다. */
+function nsAutoStart(){
+  if (NSTOP.autoTried || NSTOP.groups.length || NSTOP.busy) return true;
+  NSTOP.autoTried = true;
+  if (!navigator.geolocation) return false;
+  if (navigator.permissions && navigator.permissions.query){
+    let p = null;
+    try { p = navigator.permissions.query({ name:'geolocation' }); } catch(e){ p = null; }
+    if (p && p.then){
+      p.then(st => {
+        if (st && st.state === 'denied'){
+          NSTOP.denied = true;
+          nsBar('거점을 고르거나 정류장 이름으로 찾아보세요', false);
+          return;
+        }
+        nsGeoRun(false);
+      }).catch(() => nsGeoRun(false));
+      return true;
+    }
+  }
+  nsGeoRun(false);
+  return true;
 }
 function nsShell(){
   return '<section class="nstop" id="nstop" aria-labelledby="nstopT">'
@@ -3736,29 +3883,8 @@ function nstopPick(i){
   nstopLoad(false);
   nstopStart();
 }
-function nstopLocate(){
-  const btn = document.getElementById('nstopRf');
-  if (!navigator.geolocation){
-    nstopNearby(NS_DEF.lat, NS_DEF.lng, false, '이 브라우저에서는 위치 기능을 쓸 수 없어 당진 시내 중심(당진시청) 기준으로 보여드립니다.');
-    return;
-  }
-  if (btn) btn.disabled = true;
-  nsBar('현재 위치를 확인하는 중…', true);
-  navigator.geolocation.getCurrentPosition(p => {
-    if (btn) btn.disabled = false;
-    NSTOP.denied = false;
-    nsSavePick(null);
-    nstopNearby(p.coords.latitude, p.coords.longitude, false);
-  }, err => {
-    if (btn) btn.disabled = false;
-    const c = err && err.code;
-    NSTOP.denied = (c === 1);
-    const msg = c === 1 ? NS_DEF_LABEL + ' 기준으로 보여드립니다.'
-      : c === 3 ? '위치 확인 시간이 초과됐습니다 · ' + NS_DEF_LABEL + ' 기준으로 보여드립니다.'
-      : '위치를 확인하지 못해 ' + NS_DEF_LABEL + ' 기준으로 보여드립니다.';
-    nstopNearby(NS_DEF.lat, NS_DEF.lng, false, msg);
-  }, { enableHighAccuracy:true, timeout:10000, maximumAge:60000 });
-}
+/* '📍 내 위치로 찾기'·'다시 찾기' 버튼 — 누를 때마다 항상 위치를 새로 조회한다 */
+function nstopLocate(){ nsGeoRun(true); }
 /* 30초 자동 갱신. 화면 밖이거나 탭이 가려져 있으면 쉬고, 10분이 지나면 90초 간격으로
    늦춰 TAGO 호출량을 줄인다(자리를 비운 사이 계속 부르지 않도록). */
 function nstopStart(){
@@ -3853,10 +3979,9 @@ function nstopBind(){
     if (p){
       const hb = p.hub ? NS_HUBS.filter(h => h.t === p.hub)[0] : null;
       nsPickStop({ nm:p.nm, id:p.id, label:p.label, hub:hb || null, lat:p.lat, lng:p.lng });
-    } else {
+    } else if (!nsAutoStart()){
       const sv = nsSaved();
       if (sv) nstopNearby(sv.lat, sv.lng, true);
-      else nsDeniedStart();
     }
   }
   nsHubState();
@@ -3960,6 +4085,14 @@ document.addEventListener('click', e => {
     return;
   }
   if (e.target.closest('[data-sclose]')) smClose();
+});
+
+/* 위치 차단 안내 알람 닫기 — 확인 버튼·바깥 클릭·Esc */
+document.addEventListener('click', e => {
+  if (e.target.closest('#locmodalOk') || e.target.closest('[data-locclose]')) nsLocAlarmClose();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && LM.on) nsLocAlarmClose();
 });
 
 /* ── 노선도 모달 (Leaflet) ── */
