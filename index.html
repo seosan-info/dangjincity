@@ -134,8 +134,9 @@ html.docked .toolbar{top:var(--dock-h,46px)}
 .hero-stats b{font-size:23px;font-weight:750;letter-spacing:-.03em;line-height:1.15}
 .hero-stats b em{font-style:normal;font-size:13px;font-weight:600;margin-left:1px;opacity:.8}
 .hero-stats span{font-size:12px;color:rgba(255,255,255,.78);letter-spacing:.01em}
-/* 히어로 버튼: 서산 시내권·성연면 이동 두 개를 같은 폭 2열로 */
+/* 히어로: 충남·세종 통합 생활정보(허브)로 돌아가는 버튼 한 개 */
 .hero-cta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px;max-width:470px}
+.hero-cta .go-hub{grid-column:1/-1}
 .report{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:999px;
   background:#fff;color:#155141;text-decoration:none;font-size:14px;font-weight:750;letter-spacing:-.02em;
   box-shadow:0 8px 22px rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.7);
@@ -1335,13 +1336,9 @@ body.lock{overflow:hidden}
         <button class="install hero-install" id="installBtn" type="button" aria-label="홈 화면에 추가"><span class="hi-ic" aria-hidden="true">📲</span><span class="hi-tx">홈 화면 추가</span><span class="hi-st" aria-hidden="true">설치</span></button>
       </div>
       <div class="hero-cta">
-        <a class="go" href="https://seosan-info.github.io/seosancity/" aria-label="서산 시내권 생활정보로 이동">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.2s6.6-5.9 6.6-10.6a6.6 6.6 0 1 0-13.2 0C5.4 15.3 12 21.2 12 21.2Z"/><circle cx="12" cy="10.2" r="2.4"/></svg>
-          서산 시내권
-        </a>
-        <a class="go" href="https://seosan-info.github.io/sungyeon/" aria-label="성연면 생활정보로 이동">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.2s6.6-5.9 6.6-10.6a6.6 6.6 0 1 0-13.2 0C5.4 15.3 12 21.2 12 21.2Z"/><circle cx="12" cy="10.2" r="2.4"/></svg>
-          성연면
+        <a class="go go-hub" href="https://seosan-info.github.io/" rel="noopener" aria-label="충남·세종 통합 생활정보로 이동">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.4" height="6.4" rx="1.6"/><rect x="13.6" y="4" width="6.4" height="6.4" rx="1.6"/><rect x="4" y="13.6" width="6.4" height="6.4" rx="1.6"/><rect x="13.6" y="13.6" width="6.4" height="6.4" rx="1.6"/></svg>
+          충남·세종 통합 생활정보
         </a>
       </div>
     </div>
