@@ -2779,7 +2779,11 @@ function isOpenNow(p){
 function openCount(tier){
   tier = tier || state.tier;
   if (tier === 'clinic') return ALL.filter(o => (o.cat === 'clinic' || o.cat === 'pharm') && isOpenNow(o) === true).length;
-  if (tier === 'mart' || tier === 'park') return ALL.filter(o => inTier(o, tier) && isOpenNow(o) === true).length;
+  if (tier === 'mart' || tier === 'park'){
+    /* 화면 목록과 같은 묶음(BLOCKS) 기준으로 세야 칩 숫자와 목록 수가 맞는다 */
+    const keys = BLOCKS[tier] || [];
+    return PLACES.filter(o => keys.indexOf(o.g) > -1 && isOpenNow(o) === true).length;
+  }
   return 0;
 }
 
