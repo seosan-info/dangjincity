@@ -3629,6 +3629,8 @@ function nsPickStop(st){
     const g = st.hub ? nsHubGroup(all, st.hub) : nsStopGroup(all, st);
     if (!g.nodes.length) throw new Error('no node');
     NSTOP.groups = [g];
+    /* 거점 프리페치 캐시(45초)가 있으면 노선별 BIS 확인(live 점)을 기다리지 않고 곧바로 그린다 */
+    if (g.nodes.length && nsTopCache(g.nodes[0].id, 45e3)){ nstopLoad(false); nstopStart(); }
     /* 새 정류장 → 노선별 열기(heat)·회전 위치 초기화 */
     NSTOP.gen++; NSTOP.busy = false; NSTOP.heat = {}; NSTOP.cursor = 0; NSTOP.autos = 0;
     nstopLoad(false);
