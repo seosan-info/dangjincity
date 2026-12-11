@@ -3395,7 +3395,8 @@ function nsRaw(path, params, bust){
   if (!q.has('cityCode')) q.set('cityCode', NSTOP.city);
   const url = NSTOP.api + path + '&' + q.toString() + (bust === false ? '' : '&_=' + Date.now());
   const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-  const ms = (url.indexOf('getSttnNoList') >= 0) ? 9000 : 4500;   /* 정류장 전체 목록은 길게, 개별 노선은 짧게 */
+  const ms = (url.indexOf('getSttnNoList') >= 0) ? 9000
+    : (/getSttnThrghRouteList|getRouteAcctoThrghSttnList/.test(url) ? 6000 : 4500);   /* 정류장 전체 목록은 길게, 노선 조회는 짧게 */
   const tm = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch(e){} }, ms) : null;
   const opt = { cache:'no-store' };
   if (ctrl) opt.signal = ctrl.signal;
