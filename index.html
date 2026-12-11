@@ -3394,8 +3394,13 @@ function nsRaw(path, params, bust){
   for (const k in params) if (params[k] != null) q.set(k, params[k]);
   if (!q.has('cityCode')) q.set('cityCode', NSTOP.city);
   const url = NSTOP.api + path + '&' + q.toString() + (bust === false ? '' : '&_=' + Date.now());
-  return fetch(url, { cache:'no-store' })
-    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const tm = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch(e){} }, 4500) : null;
+  const opt = { cache:'no-store' };
+  if (ctrl) opt.signal = ctrl.signal;
+  return fetch(url, opt)
+    .then(r => { if (tm) clearTimeout(tm); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); },
+      e => { if (tm) clearTimeout(tm); throw e; });
 }
 /* 노선 한 대의 실시간 차량 위치 (TAGO BusLcInfoInqireService)
    · TAGO가 초당 요청 제한에 걸리면 response 대신 OpenAPI_ServiceResponse 오류를 준다.
@@ -3880,7 +3885,7 @@ function nstopPaint(){
   const any = NSTOP.dirs.some(d => d.res && d.res.items && d.res.items.length);
   const part = NSTOP.total && NSTOP.checked && NSTOP.checked < NSTOP.total
     ? ' · 노선 ' + NSTOP.total + '개 중 ' + NSTOP.checked + '개 확인' : '';
-  if (!NSTOP.dirs.length) nsBar('도착 정보를 확인하는 중…', true);
+  if (!NSTOP.dirs.length) nsBar('실시간 확인 중…', true);
   else if (any) nsBar('실시간 차량 위치로 계산한 도착 순서' + part, false);
   else if (NSTOP.busy && !NSTOP.at) nsBar('도착 정보를 확인하는 중…', true);
   else if (NSTOP.fails) nsBar('일부 노선 정보를 받지 못했습니다 · 15초 뒤 다시 확인합니다', true);
@@ -4038,7 +4043,21 @@ function nsCalc(node, per){
     near: nearest,
     veh: veh
   };
+}/* ── 0초 선표시용 캐시 — 정류장 한 곳의 마지막 계산 결과 ────────────
+   탭을 다시 열거나 정류장을 다시 고를 때, 지난 결과(60초 안)를 곧바로 그려 두고
+   새 계산이 끝나면 카드 내용만 바꾼다. */
+function nsTopKey(id){ return NSTOP.key + '_top_' + id; }
+function nsTopCache(id, ttl){
+  try {
+    const o = JSON.parse(localStorage.getItem(nsTopKey(id)) || 'null');
+    if (o && o.v && (ttl == null || Date.now() - o.t < ttl)) return o.v;
+  } catch(e){}
+  return null;
 }
+function nsTopSave(id, res){
+  try { if (res) localStorage.setItem(nsTopKey(id), JSON.stringify({ t:Date.now(), v:res })); } catch(e){}
+}
+
 /* bus_index.json에 없는 정류장(신설 등)만 TAGO에서 즉석 조회 — 노선 20개까지 */
 function nsCalcSlow(nodeId){
   return nsItems('BusSttnInfoInqireService/getSttnThrghRouteList', { nodeid:nodeId, numOfRows:80 }).catch(() => []).then(list => {
@@ -4092,7 +4111,12 @@ function nstopLoad(silent){
   const gen = NSTOP.gen;
   NSTOP.busy = true;
   NSTOP.cycle++;
-  if (!silent){ NSTOP.dirs = []; NSTOP.at = null; nstopPaint(); }
+  if (!silent){
+    const pre = g.nodes.slice(0, 2);
+    NSTOP.dirs = pre.map(n => ({ node:n, res:nsTopCache(n.id, 60e3) }));
+    if (!NSTOP.at) NSTOP.at = nsClock();
+    nstopPaint();
+  }
   nsBar(silent ? '도착정보 갱신 중…' : '실시간 버스 위치로 도착 순서를 계산하는 중…', true);
   const nodes = g.nodes.slice(0, 2);
   const perNode = [];
@@ -4115,6 +4139,7 @@ function nstopLoad(silent){
         if (gen !== NSTOP.gen) return 'stale';
         NSTOP.checked = NSTOP.total = 0;
         NSTOP.dirs = nodes.map((n, i) => ({ node:n, res: list[i] }));
+        nodes.forEach((n, i) => nsTopSave(n.id, list[i]));
         g.live = NSTOP.dirs.some(d => d.res && d.res.items.length);
         NSTOP.at = nsClock();
         NSTOP.busy = false;
@@ -4124,6 +4149,7 @@ function nstopLoad(silent){
     }
     NSTOP.checked = res ? res.checked : 0;
     NSTOP.dirs = nodes.map((n, i) => ({ node:n, res: nsCalc(n, perNode[i] || {}) }));
+    NSTOP.dirs.forEach((d, i) => nsTopSave(nodes[i].id, d.res));
     g.live = NSTOP.dirs.some(d => d.res && d.res.items.length);
     NSTOP.at = nsClock();
     NSTOP.busy = false;
