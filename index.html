@@ -1277,19 +1277,31 @@ body.lock{overflow:hidden}
 .acc > .acc-b > .acts{padding:11px 15px 0}
 .acc > .acc-b > .ttnote{padding:0 15px 2px}
 
-/* ── 리틀리 실시간 특가 띠 — 첫 화면부터 스크롤 후까지 같은 콤팩트 띠 1개 (2026-12-02 사용자 지시) ── */
+/* ── 실시간 핫딜 띠배너 (당진 (스타일 2: 로켓 네이비 & 옐로우)) ── */
 .dealdock{position:sticky;top:0;left:auto;right:auto;z-index:60;display:block;text-decoration:none;color:#fff;
-  background:linear-gradient(96deg,#b02a19 0%,#d8451f 44%,#ef7c15 100%);
-  box-shadow:0 3px 12px rgba(70,16,4,.26);transform:none;transition:none;will-change:auto}
+  background:linear-gradient(96deg, #0b2546 0%, #103a6c 50%, #1a569c 100%);
+  border-bottom:none;
+  box-shadow:0 3px 12px rgba(11,37,70,.3);transform:none;transition:none;will-change:auto}
 .dealdock .dl-in{max-width:var(--maxw);margin:0 auto;padding:6px 12px;display:flex;align-items:center;justify-content:center;
-  gap:8px;min-height:48px}
-.dealdock b{max-width:none;white-space:normal;word-break:keep-all;overflow:visible;text-overflow:clip;
-  font-size:12px;line-height:1.32;letter-spacing:-.03em;font-weight:800;text-align:center;
-  text-shadow:0 1px 6px rgba(90,20,8,.3)}
-.dealdock .db-cta{display:inline-flex;align-items:center;gap:3px;margin-left:2px;vertical-align:-1px;
-  font-size:10.8px;font-weight:800;padding:2px 8px;border-radius:999px;background:#fff;color:#b02a19;
-  white-space:nowrap;box-shadow:0 1px 5px rgba(90,20,8,.2);animation:none}
+  gap:8px;min-height:44px}
+.dealdock .dl-in>b{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;
+  font-size:12.6px;letter-spacing:-.03em;font-weight:800;text-align:center;color:#fff;
+  text-shadow:0 1px 4px rgba(0,0,0,.35);overflow:hidden}
+.dealdock .dt-tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
+.dealdock .db-cta{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;margin-left:2px;
+  vertical-align:middle;font-size:11.2px;font-weight:850;padding:3px 9px;border-radius:999px;
+  background:#fde047;color:#0b2546;
+  white-space:nowrap;box-shadow:0 1px 5px rgba(0,0,0,.18);animation:none}
 .dealdock .db-cta svg{width:10px;height:10px}
+@media(min-width:621px){
+  .dealdock .dl-in{padding:6px 14px;min-height:36px}
+  .dealdock .dl-in>b{font-size:13.2px;line-height:1.2}
+  .dealdock .db-cta{font-size:11.6px;padding:3px 10px}
+}
+@media(max-width:400px){
+  .dealdock .dl-in>b{font-size:11.8px}
+  .dealdock .db-cta{font-size:10.5px;padding:2px 7px}
+}
 .dealdock:focus-visible{outline:3px solid #ffe08a;outline-offset:-3px}
 .db-br{display:inline}
 @media(min-width:621px){
@@ -1569,8 +1581,8 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
 </head>
 <body>
 
-<a class="dealdock" data-hotdeal-topbar="1" href="https://seosan-info.github.io/hotdeal/" target="_blank" rel="noopener noreferrer" aria-label="오늘의 실시간 쿠팡 핫딜 바로보기 (새 탭)">
-  <span class="dl-in"><b><span aria-hidden="true">🔥</span> <span class="dt-tx">오늘의 실시간 쿠팡 핫딜</span> <span class="db-cta">바로보기 <span aria-hidden="true">→</span></span></b></span>
+<a class="dealdock" data-hotdeal-topbar="1" href="https://seosan-info.github.io/hotdeal/" target="_blank" rel="noopener noreferrer" aria-label="실시간 쿠팡 최저가 핫딜 모아보기 (새 탭)">
+  <span class="dl-in"><b><span aria-hidden="true">🚀</span> <span class="dt-tx">실시간 쿠팡 최저가 핫딜 모아보기</span> <span class="db-cta">최저가 보기 <span aria-hidden="true">→</span></span></b></span>
 </a>
 
 <header class="hero" id="top">
