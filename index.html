@@ -4796,7 +4796,7 @@ function nstopLoad(silent){
   NSTOP.cycle++;
   const nodes = g.nodes.slice(0, 2);
   if (!silent){
-    NSTOP.dirs = nodes.map(n => ({ node:n, res:nsTopCache(n.id, 60e3) }));
+    NSTOP.dirs = nodes.map(n => ({ node:n, res:nsTopCache(n.id, 600e3) }));
     if (!NSTOP.at) NSTOP.at = nsClock();
     nstopPaint();
   }
@@ -4832,7 +4832,7 @@ function nstopLoadSlow(silent){
   NSTOP.cycle++;
   if (!silent){
     const pre = g.nodes.slice(0, 2);
-    NSTOP.dirs = pre.map(n => ({ node:n, res:nsTopCache(n.id, 60e3) }));
+    NSTOP.dirs = pre.map(n => ({ node:n, res:nsTopCache(n.id, 600e3) }));
     if (!NSTOP.at) NSTOP.at = nsClock();
     nstopPaint();
   }
@@ -4986,9 +4986,9 @@ function nstopStart(){
       if (onScreen) nstopLoad(true);
     }
     NSTOP.ticks++;
-    NSTOP.timer = setTimeout(tick, NSTOP.ticks > 20 ? 45000 : 15000);
+    NSTOP.timer = setTimeout(tick, NSTOP.ticks > 20 ? 45000 : 30000);
   };
-  NSTOP.timer = setTimeout(tick, 15000);
+  NSTOP.timer = setTimeout(tick, 30000);
 }
 function nstopStop(){ if (NSTOP.timer){ clearTimeout(NSTOP.timer); NSTOP.timer = null; } }
 /* 아직 정류장 목록이 없어도 카드 틀을 곧바로 그린다 — '확인 중' 상태로 두고 실시간이 오면 교체 */
@@ -5070,8 +5070,7 @@ function nstopBind(){
       nsSearchClose();
     });
   }
-  if (NSTOP.groups.length) nstopPaint();
-  else {
+  const _cold = function(){
     nsProvisional(NSTOP.sel ? NSTOP.sel.label : (NS_HUBS[0] || {}).t);
     const p = nsSavedPick();
     if (p){
@@ -5081,7 +5080,18 @@ function nstopBind(){
       const sv = nsSaved();
       if (sv) nstopNearby(sv.lat, sv.lng, true);
     }
+  };
+  if (NSTOP.groups.length) nstopPaint();
+  else if (NSTOP.pre){
+    /* 선조회(프리페치)가 이미 돌고 있으면 그 응답을 그대로 쓴다 */
+    nsProvisional(NSTOP.sel ? NSTOP.sel.label : (NS_HUBS[0] || {}).t);
+    const _t0 = Date.now();
+    const _w = setInterval(function(){
+      if (NSTOP.groups.length){ clearInterval(_w); try{ nstopPaint(); }catch(e){} return; }
+      if (Date.now() - _t0 > 7000){ clearInterval(_w); try{ _cold(); }catch(e){} }
+    }, 250);
   }
+  else _cold();
   nsHubState();
   nstopStart();
 }
@@ -5089,7 +5099,7 @@ function nstopBind(){
 renderAll();
 
 /* 메인 화면 렌더링을 마친 뒤 버스 탭 자료를 백그라운드로 미리 받아 둔다 — 탭 클릭 즉시 표시 */
-setTimeout(function(){ try{ nstopPrefetch(); }catch(e){} }, 1000);
+setTimeout(function(){ try{ nstopPrefetch(); }catch(e){} }, 200);
 try{ statMeSetup(); }catch(e){}
 try{ statView(); }catch(e){}
 
