@@ -3864,7 +3864,7 @@ function nsDirBuild(routes){
   Object.keys(acc).forEach(k => {
     const e = acc[k];
     const nx = pick(e.n, e.own, 2), pv = pick(e.p, e.own, 1);
-    if (nx.length) out[k] = nx.join('·') + ' 방면';
+    if (nx.length) out[k] = nx.join('·') + (/방면$/.test(nx.join('·')) ? '' : ' 방면');
     else if (pv.length) out[k] = pv[0] + '에서 도착';
   });
   /* 지역마다 정류장 코드 형식이 다르다(TAGO nodeid `KYB328010670` · nodeno `3280670`
