@@ -3928,8 +3928,9 @@ function nsClock(){ const d = new Date(Date.now() + 9 * 3600 * 1000); return nsP
 /* 운행 시간대 밖(06시 전·23시 후)이면 도착정보 0건을 '운행 종료 시간대'로 안내한다 */
 function nsNight(){ const h = Number(nsClock().slice(0, 2)); return h < 6 || h >= 23; }
 function nsNoBusText(){
+  /* 당진·내포(홍성)는 TAGO BIS 도착정보 미제공 지역 — GPS 결과도 0건이면 시간표 기준으로 안내 */
   return nsNight() ? '현재 도착 예정 버스 없음 · 운행 종료 시간대일 수 있습니다'
-    : '지금 이 방면으로 다가오는 버스가 없습니다';
+    : '이 지역은 TAGO 실시간 도착정보가 제공되지 않아 아래 시간표 기준으로 안내합니다';
 }
 function nsDistance(a, b, c, d){
   const R = 6371000, P = Math.PI / 180;
