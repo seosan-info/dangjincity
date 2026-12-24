@@ -3969,8 +3969,8 @@ function nsRaw(path, params, bust){
   if (!q.has('cityCode')) q.set('cityCode', NSTOP.city);
   const url = NSTOP.api + path + '&' + q.toString() + (bust === false ? '' : '&_=' + Date.now());
   const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-  const ms = (url.indexOf('getSttnNoList') >= 0) ? 9000
-    : (/getSttnThrghRouteList|getRouteAcctoThrghSttnList/.test(url) ? 6000 : 4500);   /* 정류장 전체 목록은 길게, 노선 조회는 짧게 */
+  const ms = (url.indexOf('getSttnNoList') >= 0) ? 18000
+    : (/getSttnThrghRouteList|getRouteAcctoThrghSttnList/.test(url) ? 10000 : 4500);   /* 정류장 전체 목록은 길게, 노선 조회는 짧게 */
   const tm = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch(e){} }, ms) : null;
   const opt = { cache:'no-store' };
   if (ctrl) opt.signal = ctrl.signal;
@@ -4026,7 +4026,7 @@ function nsStops(){
     const raw = localStorage.getItem(NSTOP.stopsKey);
     if (raw){
       const o = JSON.parse(raw);
-      if (o && o.v && o.v.length && Date.now() - o.t < 12 * 3600 * 1000){
+      if (o && o.full && o.v && o.v.length && Date.now() - o.t < 12 * 3600 * 1000){
         NSTOP.names = {}; o.v.forEach(s => { NSTOP.names[s.id] = s.nm; });
         return Promise.resolve(o.v);
       }
@@ -4038,7 +4038,8 @@ function nsStops(){
     const tot = nsTotal(first) || nsList(first).length;
     const pages = Math.max(1, Math.min(8, Math.ceil(tot / 1000)));
     const rest = [];
-    for (let p = 2; p <= pages; p++) rest.push(nsItems('BusSttnInfoInqireService/getSttnNoList', { numOfRows:1000, pageNo:p }).catch(() => []));
+    let restOk = true;
+    for (let p = 2; p <= pages; p++) rest.push(nsItems('BusSttnInfoInqireService/getSttnNoList', { numOfRows:1000, pageNo:p }).catch(() => { restOk = false; return []; }));
     return Promise.all(rest).then(parts => {
       const v = nsList(first).concat.apply([], parts).map(s => ({
         id: String(s.nodeid || ''), nm: String(s.nodenm || '').trim(), no: String(s.nodeno || ''),
@@ -4046,7 +4047,8 @@ function nsStops(){
       })).filter(s => s.id && s.nm && isFinite(s.lat) && isFinite(s.lng));
       NSTOP.names = {}; v.forEach(s => { NSTOP.names[s.id] = s.nm; });
       /* 1000건씩 모두 받아 왔을 때만 캐시한다(중간에 빠지면 가까운 정류장이 틀어진다) */
-      if (tot > 0 && v.length >= tot * 0.98) try { localStorage.setItem(NSTOP.stopsKey, JSON.stringify({ t:Date.now(), v:v })); } catch(e){}
+      /* 전 장을 온전히 받았을 때만 12시간 캐시 — 일부만 받은 목록이 캐시로 남아 거점 칩·이름 검색을 막지 않게 */
+      if (restOk && tot > 0 && v.length >= tot * 0.98) try { localStorage.setItem(NSTOP.stopsKey, JSON.stringify({ t:Date.now(), v:v, full:true })); } catch(e){}
       return v;
     });
   });
@@ -4278,7 +4280,7 @@ function nsHubNames(all, hub){
   if (part.length) return take(part);
   return [];
 }
-function nsHubPick(i){
+function nsHubPick(i, retry){
   const hub = NS_HUBS[i];
   if (!hub) return;
   const go = all => {
@@ -4286,7 +4288,10 @@ function nsHubPick(i){
     const hubN = nsHubNames(all, hub);
     let first = null;
     for (const nm of hubN){ first = all.filter(s => s.nm === nm)[0]; if (first) break; }
-    if (!first){ nsBar('거점 정류장을 찾지 못했습니다', true); return; }
+    if (!first){
+      if (!retry){ NSTOP.all = null; nsBar('‘' + hub.t + '’ 정류장을 다시 찾는 중…', true); return nsHubPick(i, true); }
+      nsBar('거점 정류장을 찾지 못했습니다', true); return;
+    }
     nsPickStop({ nm:first.nm, id:first.id, label:hub.t, hub: (typeof hubN !== 'undefined' ? { t:hub.t, ns:hubN } : hub), lat:first.lat, lng:first.lng, no:first.no });
   };
   if (NSTOP.all && NSTOP.all.length) return go(NSTOP.all);
