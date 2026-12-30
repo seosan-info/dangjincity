@@ -1,7 +1,7 @@
 # 당진 시내권 생활정보 (dangjincity)
 
 충남 당진시 시내권(당진1·2·3동·수청동·읍내동·채운동·우두동·대덕동·원당동·시곡동) 생활정보 사이트.
-서산 시내권(`seosancity`) 화면을 기반으로 만든 사이트이며, 라이브 주소는 https://seosan-info.github.io/dangjincity/ 이다.
+서산 시내권(`seosancity`) 화면을 기반으로 만든 사이트이며, 라이브 주소는 https://today-local.com/dangjincity/ 이다.
 
 - 기준 좌표: 당진시청 `36.8936, 126.6291`
 - 방문 통계: Firebase RTDB `/site_stats/dangjincity.json`
