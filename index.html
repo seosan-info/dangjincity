@@ -3895,7 +3895,7 @@ function __busTopAge(nid){
   return 0;
 }
 function __busTxt(url, ms){
-  ms = ms || 6000;
+  ms = ms || 10000;
   var _nid = __busNodeOf(url);
   var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
   var tm = ctrl ? setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, ms) : null;
@@ -4106,7 +4106,7 @@ if (typeof nstopPaint === 'function' && !nstopPaint.__busW){
 if (typeof __busTxt === 'function' && !__busTxt.__busW37){
   var __busTxtRaw37 = __busTxt;
   __busTxt = function(url, ms){
-    ms = ms || 6000;
+    ms = ms || 10000;
     var u = String(url || '');
     var rt = (u.indexOf('action=fastest') >= 0 || u.indexOf('ArvlInfoInqireService') >= 0 || u.indexOf('BusLcInfoInqireService') >= 0 || /[?&]nodeId=/.test(u));
     return __busTxtRaw37(url, ms).catch(function(e){
@@ -4288,7 +4288,7 @@ function nsRaw(path, params, bust){
   for (const k in params) if (params[k] != null) q.set(k, params[k]);
   if (!q.has('cityCode')) q.set('cityCode', NSTOP.city);
   const url = NSTOP.api + path + '&' + q.toString() + (bust === false ? '' : '&_=' + Date.now());
-  return __busTxt(url, 6000);
+  return __busTxt(url, 10000);
 }
 /* 노선 한 대의 실시간 차량 위치 (TAGO BusLcInfoInqireService)
    · TAGO가 초당 요청 제한에 걸리면 response 대신 OpenAPI_ServiceResponse 오류를 준다.
@@ -5038,7 +5038,7 @@ function nsFastNode(nodeId, extra){
       if (bad && Date.now() - bad < NSF_BAD_TTL) return Promise.reject(new Error('fastest skip'));
     } catch(e){}
   }
-  const one = () => __busTxt(nsfUrl(nodeId, city, extra), 6000);
+  const one = () => __busTxt(nsfUrl(nodeId, city, extra), 10000);
   const p = one().catch(e => {
     if (!/^HTTP 5/.test(String((e && e.message) || ''))) throw e;   /* v3.7: 5xx(504 포함) 0.4초 뒤 1회 재시도 */
     return new Promise(res => setTimeout(res, 400)).then(one);
