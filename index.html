@@ -1753,7 +1753,7 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
     <p class="fupd">최종 업데이트 2026. 12. 17.</p>
     <span class="fl"><span class="fdot"></span>당진 시내권 생활정보 · 네이버지도·카카오맵 교차확인</span>
     <span class="fright"><a class="frep-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSefxkluYM6Zz8fv6xk2s-F1BMDFyric_NjiFbKfHNaK-ny4jw/viewform?usp=pp_url&entry.1841348271=%EB%8B%B9%EC%A7%84%20%EC%8B%9C%EB%82%B4%EA%B6%8C" target="_blank" rel="noopener" aria-label="정보 수정 제보 (새 탭, 구글 폼)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20.4h16"/><path d="M14.2 4.4a2.4 2.4 0 0 1 3.4 3.4L8.4 17H5v-3.4Z"/></svg>정보 수정 제보</a><span class="ftxt">지도 링크는 카카오맵·네이버지도로 연결됩니다 · <a href="#top" id="totop">맨 위로</a></span></span>
-    <p class="fguide"><a href="./guide/">전체 목록 보기 →</a></p>
+    <p class="fguide"><a href="./guide/">전체 목록 보기 →</a> · <a href="./guide/sports/">운동·체육 정보 보기 →</a></p>
     <p class="fguide flegal"><a href="https://today-local.com/about/">사이트 소개</a> · <a href="https://today-local.com/privacy/">개인정보처리방침</a> · <a href="https://today-local.com/terms/">이용약관</a></p>
     <p class="fnote">상단 할인정보 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.</p>
     <p class="fnote" style="margin-top:4px">데이터 출처: 건강보험심사평가원 · 국토교통부(TAGO)</p>
@@ -2017,6 +2017,7 @@ const DEAL_CAT = {
 };
 
 const ICONS = {
+  trash:'<path d="M5 7h14"/><path d="M9.4 7V4.6h5.2V7"/><path d="M7.2 7l.9 11.2a1.8 1.8 0 0 0 1.8 1.6h4.2a1.8 1.8 0 0 0 1.8-1.6L16.8 7"/><path d="M10.4 10.8v5.4"/><path d="M13.6 10.8v5.4"/>',
   all:'<rect x="3.2" y="3.2" width="7.2" height="7.2" rx="2.2"/><rect x="13.6" y="3.2" width="7.2" height="7.2" rx="2.2"/><rect x="3.2" y="13.6" width="7.2" height="7.2" rx="2.2"/><rect x="13.6" y="13.6" width="7.2" height="7.2" rx="2.2"/>',
   korean:'<path d="M4 11.2h16a8 8 0 0 1-8 7.6 8 8 0 0 1-8-7.6Z"/><path d="M2.8 11.2h18.4"/><path d="M9.2 7.6c0-1.1.9-1.6.9-2.6"/><path d="M13.4 7.6c0-1.1.9-1.6.9-2.6"/>',
   western:'<path d="M7.2 3.4v6.2a2.4 2.4 0 0 0 4.8 0V3.4"/><path d="M9.6 9.6v11"/><path d="M17.4 3.2c-1.5 1.4-2.2 3.4-2.2 5.4 0 1.4.9 2.4 2.2 2.4v9.6"/>',
@@ -2063,9 +2064,8 @@ const TIERS = [
           ['일반의원','일반의원'],['치과','치과'],['한의원·한방','한의원·한방'],['안과·기타 전문과','안과·기타'],['종합병원·응급','종합병원·응급'],['약국','약국']] },
   { id:'mart',    label:'마트·편의',    sm:'마트·편의',   icon:'mart', cat:'mart',
     subs:[['대형마트·슈퍼','대형마트·슈퍼'],['동네마트·식자재','동네마트·식자재'],['편의점','편의점'],['생활·편의','생활·편의']] },
-  { id:'fitness', label:'운동·체육',    sm:'운동·체육',   icon:'fitness', cat:'fit',
-    subs:[['공공체육·수영','공공체육·수영'],['헬스·PT','헬스·PT'],['요가·필라테스','요가·필라테스'],
-          ['골프','골프'],['태권도·무예','태권도·무예']] },
+  { id:'waste',   label:'쓰레기·폐기물', sm:'쓰레기·폐기물', icon:'trash', cat:'waste', subs:[] },
+
   { id:'park',    label:'놀이터·키즈',  sm:'놀이터·키즈', icon:'park', cat:'park',
     subs:[['근린공원·놀이터','근린공원·놀이터'],['키즈카페','키즈카페']] },
   { id:'kids',    label:'아이 나들이', sm:'아이 나들이', icon:'kids', cat:'kids',
@@ -2078,8 +2078,16 @@ const TIERS = [
     subs:[['city','시내버스'],['inter','시외·고속·공항']] },
   { id:'hotdeal', label:'무료퀴즈', sm:'무료퀴즈', icon:'fire', hot:true, subs:[] }
 ];
+
+/* 2027-01-02: 상단 3×3 탭에서 '운동·체육'을 빼고 '쓰레기·폐기물'로 교체(확정).
+   운동·체육 데이터·가이드(guide/sports/)는 그대로 보존하고, 푸터 링크로 진입한다. */
+const HIDDEN_TIERS = [
+  { id:'fitness', label:'운동·체육',    sm:'운동·체육',   icon:'fitness', cat:'fit',
+    subs:[['공공체육·수영','공공체육·수영'],['헬스·PT','헬스·PT'],['요가·필라테스','요가·필라테스'],
+          ['골프','골프'],['태권도·무예','태권도·무예']] },
+];
 const TIER_MAP = {};
-TIERS.forEach(t => TIER_MAP[t.id] = t);
+TIERS.concat(HIDDEN_TIERS).forEach(t => TIER_MAP[t.id] = t);
 
 /* 블록(카드 묶음) 스타일 */
 const META = {
@@ -2343,6 +2351,7 @@ function tierCount(tier){
   if (tier === 'bus') return null;
   if (tier === 'fav') return favTotal();
   if (tier === 'hotdeal') return null;   /* 실시간 데이터 — 개수는 탭 안에서 센다 */
+  if (tier === 'waste') return null;     /* 공식 안내 카드 — 개수 없음 */
   if (tier === 'events') return EVENTS.length;
   if (tier === 'deal') return DEALS.length;
   return ALL.filter(o => inTier(o, tier)).length;
@@ -2383,7 +2392,7 @@ function renderTabs(){
   el.tabs.innerHTML = TIERS.map(t => {
     const on = state.tier === t.id;
     return `<button class="tab${t.hot ? ' tab-hot' : ''}" type="button" role="tab" data-tier="${t.id}" aria-selected="${on}" tabindex="${on ? 0 : -1}">`
-      + `${svg(t.icon,'ic')}<span class="lg">${t.label}</span><span class="sm">${t.sm}</span>`
+      + `<span class="tabic" aria-hidden="true">${TAB_COLOR_ICON[t.id] || svg(t.icon,'ic')}</span><span class="lg">${t.label}</span><span class="sm">${t.sm}</span>`
       + (tierCount(t.id) ? `<span class="num">${tierCount(t.id)}</span>` : '') + `</button>`;
   }).join('');
   syncFavStar();
@@ -3152,6 +3161,7 @@ function render(){
   else if (state.tier === 'bus') renderBus();
   else if (state.tier === 'events') renderEvents();
   else if (state.tier === 'deal') renderDeals();
+  else if (state.tier === 'waste') renderWaste();
   else renderPlaces();
   markDistances();
 }
@@ -3192,9 +3202,9 @@ function selectTier(id){
   const gr = document.querySelector('.georow');
   /* 내 위치 버튼은 히어로에 늘 보이게 둔다 (2026-12-15) */
   if (geoState.on && (id === 'bus' || id === 'events' || id === 'fav')) geoMsg('', false);
-  if (id === 'bus' || id === 'fav'){ state.q = ''; el.q.value = ''; el.searchbox.classList.remove('has-q'); }
-  el.searchbox.style.display = (id === 'bus' || id === 'hotdeal') ? 'none' : '';
-  if (el.searchrow) el.searchrow.classList.toggle('solo', id === 'bus' || id === 'hotdeal');
+  if (id === 'bus' || id === 'fav' || id === 'waste'){ state.q = ''; el.q.value = ''; el.searchbox.classList.remove('has-q'); }
+  el.searchbox.style.display = (id === 'bus' || id === 'hotdeal' || id === 'waste') ? 'none' : '';
+  if (el.searchrow) el.searchrow.classList.toggle('solo', id === 'bus' || id === 'hotdeal' || id === 'waste');
   renderAll();
   scrollListTop();
 }
@@ -5771,6 +5781,101 @@ try{ ctxDealMount(); }catch(e){}
   }catch(e){}
 })();
 
+/* 2027-01-02: 탭 컬러 플랫 아이콘 (B·C 시범 — 굵은 면 중심, viewBox 0 0 24 24) */
+const TAB_COLOR_ICON = {
+  clinic:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="#2f7fbf"/><path d="M10.3 6.8h3.4v3.5h3.5v3.4h-3.5v3.5h-3.4v-3.5H6.8v-3.4h3.5Z" fill="#fff"/></svg>',
+  mart:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 4.4h2.1a1 1 0 0 1 .95.7l.7 2.3" fill="none" stroke="#3b7a3f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.4 7.4h13.9l-1.7 7.3a1.9 1.9 0 0 1-1.85 1.45H9.35a1.9 1.9 0 0 1-1.86-1.5L6.4 7.4Z" fill="#f2a32b"/><path d="M8.4 10.3h10.2" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".5"/><circle cx="9.3" cy="19" r="1.65" fill="#3b7a3f"/><circle cx="17.1" cy="19" r="1.65" fill="#3b7a3f"/></svg>',
+  waste:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.3 7.6h11.4l-.85 11.9a1.8 1.8 0 0 1-1.8 1.65H8.95a1.8 1.8 0 0 1-1.8-1.65Z" fill="#17a07c"/><rect x="4.4" y="4.9" width="15.2" height="2.8" rx="1.4" fill="#0d7c60"/><rect x="9.3" y="2.7" width="5.4" height="2.4" rx="1.2" fill="#0d7c60"/><rect x="9.9" y="10.4" width="1.7" height="6.7" rx=".85" fill="#e8fbf4"/><rect x="13.3" y="10.4" width="1.7" height="6.7" rx=".85" fill="#e8fbf4"/></svg>',
+  park:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 5.4h17.2" stroke="#3f6f9e" stroke-width="2.1" stroke-linecap="round"/><path d="M7.4 6.4 4.4 20.4" stroke="#3f6f9e" stroke-width="2" stroke-linecap="round"/><path d="M16.6 6.4l3 14" stroke="#3f6f9e" stroke-width="2" stroke-linecap="round"/><path d="M9.8 6.4v8.2" stroke="#e2714f" stroke-width="1.5" stroke-linecap="round"/><path d="M14.2 6.4v8.2" stroke="#e2714f" stroke-width="1.5" stroke-linecap="round"/><rect x="8" y="14.4" width="8" height="2.5" rx="1.25" fill="#f2a32b"/></svg>',
+  kids:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 14.4v-2.2l1.8-3.9a2.1 2.1 0 0 1 1.9-1.2h8.2a2.1 2.1 0 0 1 1.9 1.2l1.8 3.9v2.2a1.3 1.3 0 0 1-1.3 1.3H5.5a1.3 1.3 0 0 1-1.3-1.3Z" fill="#ef6a4c"/><path d="M7.5 8.9h9l1.35 2.75H6.15Z" fill="#c7e9fb"/><circle cx="7.9" cy="16.9" r="2.2" fill="#2b3540"/><circle cx="16.1" cy="16.9" r="2.2" fill="#2b3540"/><circle cx="7.9" cy="16.9" r=".95" fill="#d7e0e7"/><circle cx="16.1" cy="16.9" r=".95" fill="#d7e0e7"/></svg>',
+  events:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 6.2 11.4 12.6 17.8Z" fill="#f2a32b"/><path d="M5.9 14.6 9.6 18.3" stroke="#e5484d" stroke-width="1.5" stroke-linecap="round"/><path d="M7.3 12.6 11.6 16.9" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".6"/><circle cx="13" cy="4.8" r="1.5" fill="#e5484d"/><circle cx="18.4" cy="6.4" r="1.4" fill="#3b82f6"/><circle cx="16.2" cy="10.8" r="1.35" fill="#2fa86a"/><circle cx="20.4" cy="11.8" r="1.2" fill="#f6b21b"/><path d="M11.6 8.4c1.7-.5 2.4-2 4.1-2.2" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  deal:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.2" y="9.6" width="15.6" height="10.2" rx="2.2" fill="#e5484d"/><rect x="3.2" y="6.6" width="17.6" height="3.8" rx="1.6" fill="#f2666a"/><rect x="10.6" y="6.6" width="2.8" height="13.2" fill="#f6c343"/><circle cx="8.9" cy="4.3" r="2.05" fill="none" stroke="#f6c343" stroke-width="1.7"/><circle cx="15.1" cy="4.3" r="2.05" fill="none" stroke="#f6c343" stroke-width="1.7"/></svg>',
+  bus:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.8" y="3.2" width="16.4" height="14.6" rx="3" fill="#2f7fc1"/><rect x="6.2" y="6" width="11.6" height="4.8" rx="1.2" fill="#cfe9fa"/><rect x="6.6" y="12.9" width="2.6" height="1.9" rx=".8" fill="#ffd34d"/><rect x="14.8" y="12.9" width="2.6" height="1.9" rx=".8" fill="#ffd34d"/><circle cx="7.9" cy="19.3" r="1.9" fill="#25333f"/><circle cx="16.1" cy="19.3" r="1.9" fill="#25333f"/></svg>',
+  hotdeal:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.4 3.6h9.2v4.3a4.6 4.6 0 0 1-9.2 0Z" fill="#ef6c00"/><path d="M7.4 5.3H5.2a2.2 2.2 0 0 0 0 4.4h2.2" fill="none" stroke="#e08e00" stroke-width="1.6" stroke-linecap="round"/><path d="M16.6 5.3h2.2a2.2 2.2 0 0 1 0 4.4h-2.2" fill="none" stroke="#e08e00" stroke-width="1.6" stroke-linecap="round"/><rect x="10.9" y="12.6" width="2.2" height="3.2" fill="#c97a06"/><rect x="7.6" y="15.6" width="8.8" height="2.8" rx="1.3" fill="#7a4a1f"/><path d="m12 6.2.75 1.5 1.65.24-1.2 1.17.28 1.65L12 9.98l-1.48.78.28-1.65-1.2-1.17 1.65-.24Z" fill="#ffe7a3"/></svg>'
+};
+
+/* ── 쓰레기·폐기물 배출 안내 (2027-01-02 신설) ─────────────────────────────
+   출처: 당진시 공식 페이지(생활/대형폐기물배출안내 · 음식물분리배출요령) 2027-01-02 직접 확인.
+   확인하지 못한 세부(관리구역별 요일·수수료 전 항목 등)는 지어내지 않고 공식 페이지로 안내한다. */
+const WASTE = {
+  src: '당진시 공식 안내 기준 · 2027-01-02 확인',
+  lead: '당진시 공식 페이지에서 확인한 내용만 담았습니다. 관리구역별 배출 요일·수수료 전 항목은 맨 아래 공식 페이지에서 확인하세요.',
+  cards: [
+    { icon:'bin', c:'#1a7f63', tint:'#e7f4ee', title:'생활쓰레기 — 종량제 봉투', items:[
+      '재활용품을 뺀 모든 쓰레기는 <b>종량제 규격봉투</b>에 담아 배출합니다.',
+      '배출 시간: <b>일몰 후</b> · 수거 시간: <b>새벽 04:00 ~ 정오 12:00</b>',
+      '깨진 유리, 이사·집수리·정원손질 등 규격봉투에 담기 어려운 폐기물과 한꺼번에 많이 나온 폐기물은 <b>특수규격봉투(전용마대, 20ℓ·60ℓ)</b>를 사서 배출합니다.',
+      '배출 요일은 관리구역(읍·면·동)마다 다릅니다.'
+    ], note:'동네별 배출 요일·시간은 당진시 공식 페이지 또는 당진시청 청소정책팀(041-350-4315)에서 확인하세요.' },
+    { icon:'food', c:'#b5560f', tint:'#fbeee4', title:'음식물쓰레기', items:[
+      '이물질과 물기를 제거한 뒤 <b>음식물쓰레기 전용(녹색) 규격봉투</b>에 담아 배출합니다.',
+      '일반 가정은 음식물 전용봉투 또는 전용수거용기에 배출합니다.',
+      '영업장 200㎡ 이상 음식점, 집단급식소(1일 평균 100인 이상)는 자체 감량처리하거나 음식물 처리업체에 위탁합니다.',
+      '뼈다귀·패류 껍데기·달걀 껍데기·핵과류 씨·통배추·통무 등은 음식물로 넣지 말고 일반용(종량제) 봉투로 배출합니다.'
+    ], note:'음식물류 폐기물 분리배출 요령은 아래 당진시 음식물분리배출요령 페이지에서 확인하세요.' },
+    { icon:'recycle', c:'#2f5f9e', tint:'#eaf0f9', title:'재활용품', items:[
+      '종이류·캔·고철·병류·1회용 비닐봉투·플라스틱 등은 종량제 봉투에 넣지 않고 <b>투명봉투 등에 따로</b> 배출합니다.',
+      '공식 페이지의 읍·면별 배출요일: <b>당진 1·2·3동</b> 일몰 후(수거 매주 월~금) · <b>합덕읍</b> 화요일 일몰 후(수거 매주 수요일) · <b>우강면</b> 수요일 일몰 후(수거 매주 목요일) · <b>신평면</b> 월요일 일몰 후(수거 매주 화요일)',
+      '골판지 상자는 테이프·철핀을 제거하고 접어서, 종이팩·유리병·캔은 내용물을 비우고 헹궈서 배출합니다.'
+    ], note:'위 4개 지역 외 읍·면의 재활용 배출요일은 당진시 공식 페이지 표에 비어 있어 확인하지 못했습니다. 당진시청(041-350-4315)에 확인하세요.' },
+    { icon:'sofa', c:'#6a4b86', tint:'#f2ecf8', title:'대형폐기물', items:[
+      '가구류 등 대형폐기물은 <b>가곡환경 041-354-1929</b>에 미리 유선 신청한 뒤, 품목별 규격에 맞는 <b>대형폐기물 스티커</b>를 붙여 배출합니다.',
+      '스티커는 지정 판매소에서 구입합니다. (판매소 현황은 당진시 페이지 첨부파일 참고 — 휴·폐업으로 목록과 다를 수 있음)',
+      '인터넷 배출신고도 가능합니다: 당진시 홈페이지(분야별정보 > 환경 > 청소도우미) 또는 빼기(bbegi.com)에서 신청·결제 후 안내에 따라 배출',
+      '수수료 예: TV 42인치 이상 6,000원 · 침대 매트리스 1인용 6,000원 · 장롱 120cm 이상 1쪽 15,000원'
+    ], note:'전체 품목·규격별 수수료는 당진시 공식 페이지 표에서 확인하세요. 표에 없는 품목은 가장 유사한 품목의 가격을 적용합니다.' },
+    { icon:'tv', c:'#2c7d78', tint:'#e6f2f1', title:'폐가전제품 무상방문수거', items:[
+      '폐가전제품은 <b>1599-0903</b> 또는 www.15990903.or.kr에서 예약하면 무상으로 방문 수거합니다.'
+    ] },
+    { icon:'phone', c:'#155141', tint:'#e8f2ec', title:'문의처', items:[
+      '당진시청 청소정책팀 <b>041-350-4315</b> (생활·대형폐기물 배출 안내)',
+      '당진시청 자원활용팀 <b>041-350-4322</b> (음식물류 폐기물 분리배출)',
+      '대형폐기물 수거 신청 가곡환경 <b>041-354-1929</b>',
+      '폐가전 무상방문수거 <b>1599-0903</b>'
+    ], note:'당진시 민원콜센터 1522-3113' }
+  ],
+  links: [
+    ['당진시 생활/대형폐기물 배출안내', 'https://www.dangjin.go.kr/kor/sub05_06_04_01.do'],
+    ['당진시 음식물분리배출요령', 'https://www.dangjin.go.kr/kor/sub05_06_04_02.do'],
+    ['당진시 농촌쓰레기 배출방법 안내', 'https://www.dangjin.go.kr/kor/sub05_06_04_03.do'],
+    ['빼기 — 대형폐기물 신고', 'https://bbegi.com/'],
+    ['폐가전 무상방문수거 예약', 'https://www.15990903.or.kr'],
+    ['당진시 온라인민원(대형폐기물 신고)', 'https://www.dangjin.go.kr/html/kor/service/info1.jsp']
+  ],
+  caution: '이 안내는 2027-01-02 당진시 공식 페이지(생활/대형폐기물배출안내 최종수정 2025-03-14 · 음식물분리배출요령 최종수정 2024-10-02)에서 확인한 내용만 담았습니다. 관리구역별 배출 요일·시간, 품목별 수수료 전 항목 등은 위 공식 페이지에서 확인하세요.'
+};
+
+/* 쓰레기·폐기물 안내 카드 아이콘 (선형) */
+const W_ICON = {
+  bin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14"/><path d="M9.4 7V4.6h5.2V7"/><path d="M7.2 7l.9 11.2a1.8 1.8 0 0 0 1.8 1.6h4.2a1.8 1.8 0 0 0 1.8-1.6L16.8 7"/><path d="M10.4 10.8v5.4"/><path d="M13.6 10.8v5.4"/></svg>',
+  food:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.8 11.6h14.4a7.2 7.2 0 0 1-14.4 0Z"/><path d="M8.4 9.2c0-1.3 1-1.5 1-2.8"/><path d="M12 9.2c0-1.3 1-1.5 1-2.8"/><path d="M15.6 9.2c0-1.3 1-1.5 1-2.8"/></svg>',
+  recycle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.3L4 8.5"/><path d="M4 4.5v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.3l1.7-1.8"/><path d="M20 19.5v-4h-4"/></svg>',
+  sofa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 11V8.6a2 2 0 0 1 2-2h9.6a2 2 0 0 1 2 2V11"/><path d="M3.4 12.4a1.9 1.9 0 0 1 3.8 0V15h9.6v-2.6a1.9 1.9 0 0 1 3.8 0V18H3.4Z"/><path d="M5.6 18v2.2"/><path d="M18.4 18v2.2"/></svg>',
+  tv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="4.8" width="17.6" height="11.8" rx="2"/><path d="M8.4 20.4h7.2"/><path d="M12 16.6v3.8"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.3 3.6h2.6l1.5 3.8-2 1.4a11.4 11.4 0 0 0 5.9 5.9l1.4-2 3.8 1.5v2.6a2.1 2.1 0 0 1-2.3 2.1A15.9 15.9 0 0 1 4.2 5.9a2.1 2.1 0 0 1 2.1-2.3Z"/></svg>',
+  link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 13.4a4 4 0 0 0 5.6 0l2.2-2.2a4 4 0 0 0-5.6-5.6l-1 1"/><path d="M13.4 10.6a4 4 0 0 0-5.6 0l-2.2 2.2a4 4 0 0 0 5.6 5.6l1-1"/></svg>'
+};
+
+/* ── 쓰레기·폐기물 탭 렌더 (2027-01-02 신설) — 지자체 공식 안내 카드 ── */
+function renderWaste(){
+  const w = WASTE;
+  const cards = w.cards.map(c => '<section class="wcard" style="--wc:' + c.c + ';--wt:' + c.tint + '">'
+    + '<div class="whead"><span class="wico" aria-hidden="true">' + (W_ICON[c.icon] || '') + '</span><h3>' + c.title + '</h3></div>'
+    + '<ul class="wlist">' + c.items.map(t => '<li>' + t + '</li>').join('') + '</ul>'
+    + (c.note ? '<p class="wnote">' + c.note + '</p>' : '')
+    + '</section>').join('');
+  const links = w.links.map(l => '<a class="wlink" href="' + l[1] + '" target="_blank" rel="noopener noreferrer">' + l[0] + ' <span aria-hidden="true">→</span></a>').join('');
+  el.count.innerHTML = '<span class="where">쓰레기·폐기물</span> 배출 안내 · ' + w.src;
+  el.list.innerHTML = '<div class="wastewrap">'
+    + '<p class="wlead"><b>' + w.src + '</b><span>' + w.lead + '</span></p>'
+    + '<div class="wgrid">' + cards
+    + '<section class="wcard wlinks" style="--wc:#2f5f9e;--wt:#eaf0f9">'
+    + '<div class="whead"><span class="wico" aria-hidden="true">' + W_ICON.link + '</span><h3>공식 페이지에서 확인하기</h3></div>'
+    + '<div class="wlinkrow">' + links + '</div>'
+    + '<p class="wnote">' + w.caution + '</p>'
+    + '</section></div></div>';
+}
+
 renderAll();
 
 /* 메인 화면 렌더링을 마친 뒤 버스 탭 자료를 백그라운드로 미리 받아 둔다 — 탭 클릭 즉시 표시 */
@@ -7255,6 +7360,44 @@ main{padding-top:9px;padding-bottom:30px}
 .top3head .t3em{display:inline-flex;align-items:center;color:#8a5f0c}
 .evfire svg{width:11px;height:11px;flex:0 0 auto}
 .subrow button .lbl .cic{width:10px;height:10px;margin-right:4px;vertical-align:-1px;color:#1a8a4f}
+</style>
+<style id="waste-css">
+/* ── 2027-01-02: 쓰레기·폐기물 탭 (지자체 공식 안내 카드) ── */
+.wastewrap{margin-top:2px}
+.wlead{margin:0 0 9px;padding:9px 11px;border-radius:12px;background:#eef5f1;border:1px solid #d5e5dc;
+  font-size:12px;line-height:1.5;color:#33453d;letter-spacing:-.02em;word-break:keep-all}
+.wlead b{display:block;font-size:12.4px;font-weight:800;color:#14533f;margin-bottom:1px}
+.wlead span{display:block}
+.wgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.wcard{background:var(--paper,#fff);border:1px solid var(--line,#e3e7e1);border-radius:15px;padding:13px 13px 12px;box-shadow:var(--sh1,0 1px 2px rgba(22,33,28,.05))}
+.whead{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.wico{flex:0 0 auto;display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--wt,#eef3ef);color:var(--wc,#1a7f63)}
+.wico svg{width:17px;height:17px;display:block}
+.wcard h3{margin:0;font-size:14.2px;font-weight:800;line-height:1.32;letter-spacing:-.03em;color:var(--ink,#16211c);word-break:keep-all}
+.wlist{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.wlist li{position:relative;padding-left:12px;font-size:12.6px;line-height:1.56;color:#34423b;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
+.wlist li::before{content:"";position:absolute;left:2px;top:8px;width:4px;height:4px;border-radius:50%;background:var(--wc,#1a7f63)}
+.wlist b{color:#16211c;font-weight:800}
+.wnote{margin:8px 0 0;padding:7px 9px;border-radius:9px;background:#f5f7f4;font-size:11.6px;line-height:1.5;color:#48554e;letter-spacing:-.015em;word-break:keep-all}
+.wlinks{grid-column:1/-1}
+.wlinks .wlinkrow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 2px}
+.wlink{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:5px 11px;border:1px solid #c9d9d1;border-radius:999px;background:#fff;color:#14533f;font-size:12px;font-weight:750;letter-spacing:-.02em;line-height:1.3;text-decoration:none;word-break:keep-all}
+.wlink span{flex:0 0 auto}
+@media(hover:hover){.wlink:hover{border-color:#8fb7a5;background:#f3faf6}}
+.wlink:focus-visible{outline:2px solid var(--green,#1f6b52);outline-offset:2px}
+@media(min-width:760px){.wgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+/* ── 2027-01-02 B안(당진): 굵은 컬러 플랫 SVG 탭 아이콘 ── */
+.tab .tabic{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:21px;height:21px;border-radius:7px}
+.tab .tabic svg{width:20px;height:20px;display:block}
+.tab[aria-selected="true"] .tabic{background:rgba(255,255,255,.94)}
+.tab.tab-hot[aria-selected="true"] .tabic{background:rgba(255,255,255,.94)}
+@media(max-width:560px){
+  .tab{gap:2px;padding:4px 2px;font-size:11.3px;letter-spacing:-.04em}
+  .tab .tabic{width:19px;height:19px;border-radius:6px}
+  .tab .tabic svg{width:18px;height:18px}
+  .tab .num{font-size:10px;padding:0 3px}
+}
 </style>
 </body>
 </html>
