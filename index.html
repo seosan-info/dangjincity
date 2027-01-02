@@ -825,7 +825,7 @@ footer .fnote{flex:1 1 100%;margin:0;font-size:11.5px;line-height:1.6;color:var(
   .toolbar .wrap{padding-top:10px;padding-bottom:9px}
   .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:9px}
   .tab{justify-content:center;gap:3px;padding:7px 2px;font-size:12px;letter-spacing:-.03em;min-width:0}
-  .tab .ic{display:inline-block;width:14px;height:14px;opacity:.78}
+  .tab .ic{display:none}
   .tab .num{font-size:10.2px;padding:0 4px;min-width:0;background:transparent;color:var(--muted2)}
   .tab[aria-selected="true"] .num{background:transparent;color:rgba(255,255,255,.8)}
   .tab .lg{display:none}
@@ -2058,25 +2058,24 @@ const ICONS = {
 
 /* 1단 탭 */
 const TIERS = [
-  { id:'clinic',  label:'병의원·약국',  sm:'병의원·약국',   icon:'medical', cat:'clinic', cats:['clinic','pharm'],
+  { id:'clinic',  label:'🏥 병의원·약국',  sm:'🏥 병의원·약국',   icon:'medical', cat:'clinic', cats:['clinic','pharm'],
     subs:[['night','🌙 야간진료'],['holiday','🗓 일·공휴일 진료'],['소아청소년과','소아청소년과'],['내과·가정의학과','내과·가정의학과'],['이비인후과','이비인후과'],
           ['정형외과·외과','정형외과·외과'],['산부인과','산부인과'],['피부과·비뇨기과·신경과','피부과·비뇨기과·신경과'],
           ['일반의원','일반의원'],['치과','치과'],['한의원·한방','한의원·한방'],['안과·기타 전문과','안과·기타'],['종합병원·응급','종합병원·응급'],['약국','약국']] },
-  { id:'mart',    label:'마트·편의',    sm:'마트·편의',   icon:'mart', cat:'mart',
+  { id:'mart',    label:'🛒 마트·편의',    sm:'🛒 마트·편의',   icon:'mart', cat:'mart',
     subs:[['대형마트·슈퍼','대형마트·슈퍼'],['동네마트·식자재','동네마트·식자재'],['편의점','편의점'],['생활·편의','생활·편의']] },
-  { id:'waste',   label:'쓰레기·폐기물', sm:'쓰레기·폐기물', icon:'trash', cat:'waste', subs:[] },
-
-  { id:'park',    label:'놀이터·키즈',  sm:'놀이터·키즈', icon:'park', cat:'park',
+  { id:'waste',   label:'🗑️ 쓰레기·폐기물', sm:'🗑️ 쓰레기·폐기물', icon:'trash', cat:'waste', subs:[] },
+  { id:'park',    label:'🛝 놀이터·키즈',  sm:'🛝 놀이터·키즈', icon:'park', cat:'park',
     subs:[['근린공원·놀이터','근린공원·놀이터'],['키즈카페','키즈카페']] },
-  { id:'kids',    label:'아이 나들이', sm:'아이 나들이', icon:'kids', cat:'kids',
+  { id:'kids',    label:'🚗 아이 나들이', sm:'🚗 아이 나들이', icon:'kids', cat:'kids',
     subs:[['1h','1시간 내'],['2h','1~2시간 내'],['3h','2~3시간'],['indoor','복합몰·실내']] },
-  { id:'events',  label:'축제·공연',    sm:'축제·공연',   icon:'ev', cat:'events', subs:[] },
-  { id:'deal',    label:'내주변할인',   sm:'내주변할인',  icon:'gift', cat:'deal',
+  { id:'events',  label:'🎉 축제·공연',    sm:'🎉 축제·공연',   icon:'ev', cat:'events', subs:[] },
+  { id:'deal',    label:'🎁 내주변할인',   sm:'🎁 내주변할인',  icon:'gift', cat:'deal',
     subs:[['live','🔥 이벤트 중'],['beauty','뷰티·생활'],
           ['cafe','카페·빵·간식'],['chicken','버거·치킨·피자'],['mart','마트']] },
-  { id:'bus',     label:'버스노선표',   sm:'버스노선표',   icon:'bus',
+  { id:'bus',     label:'🚌 버스노선표',   sm:'🚌 버스노선표',   icon:'bus',
     subs:[['city','시내버스'],['inter','시외·고속·공항']] },
-  { id:'hotdeal', label:'무료퀴즈', sm:'무료퀴즈', icon:'fire', hot:true, subs:[] }
+  { id:'hotdeal', label:'🎁 무료퀴즈', sm:'🎁 무료퀴즈', icon:'fire', hot:true, subs:[] }
 ];
 
 /* 2027-01-02: 상단 3×3 탭에서 '운동·체육'을 빼고 '쓰레기·폐기물'로 교체(확정).
@@ -2392,7 +2391,7 @@ function renderTabs(){
   el.tabs.innerHTML = TIERS.map(t => {
     const on = state.tier === t.id;
     return `<button class="tab${t.hot ? ' tab-hot' : ''}" type="button" role="tab" data-tier="${t.id}" aria-selected="${on}" tabindex="${on ? 0 : -1}">`
-      + `<span class="tabic" aria-hidden="true">${TAB_COLOR_ICON[t.id] || svg(t.icon,'ic')}</span><span class="lg">${t.label}</span><span class="sm">${t.sm}</span>`
+      + `${svg(t.icon,'ic')}<span class="lg">${t.label}</span><span class="sm">${t.sm}</span>`
       + (tierCount(t.id) ? `<span class="num">${tierCount(t.id)}</span>` : '') + `</button>`;
   }).join('');
   syncFavStar();
@@ -5781,19 +5780,6 @@ try{ ctxDealMount(); }catch(e){}
   }catch(e){}
 })();
 
-/* 2027-01-02: 탭 컬러 플랫 아이콘 (B·C 시범 — 굵은 면 중심, viewBox 0 0 24 24) */
-const TAB_COLOR_ICON = {
-  clinic:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="#2f7fbf"/><path d="M10.3 6.8h3.4v3.5h3.5v3.4h-3.5v3.5h-3.4v-3.5H6.8v-3.4h3.5Z" fill="#fff"/></svg>',
-  mart:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 4.4h2.1a1 1 0 0 1 .95.7l.7 2.3" fill="none" stroke="#3b7a3f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.4 7.4h13.9l-1.7 7.3a1.9 1.9 0 0 1-1.85 1.45H9.35a1.9 1.9 0 0 1-1.86-1.5L6.4 7.4Z" fill="#f2a32b"/><path d="M8.4 10.3h10.2" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".5"/><circle cx="9.3" cy="19" r="1.65" fill="#3b7a3f"/><circle cx="17.1" cy="19" r="1.65" fill="#3b7a3f"/></svg>',
-  waste:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.3 7.6h11.4l-.85 11.9a1.8 1.8 0 0 1-1.8 1.65H8.95a1.8 1.8 0 0 1-1.8-1.65Z" fill="#17a07c"/><rect x="4.4" y="4.9" width="15.2" height="2.8" rx="1.4" fill="#0d7c60"/><rect x="9.3" y="2.7" width="5.4" height="2.4" rx="1.2" fill="#0d7c60"/><rect x="9.9" y="10.4" width="1.7" height="6.7" rx=".85" fill="#e8fbf4"/><rect x="13.3" y="10.4" width="1.7" height="6.7" rx=".85" fill="#e8fbf4"/></svg>',
-  park:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 5.4h17.2" stroke="#3f6f9e" stroke-width="2.1" stroke-linecap="round"/><path d="M7.4 6.4 4.4 20.4" stroke="#3f6f9e" stroke-width="2" stroke-linecap="round"/><path d="M16.6 6.4l3 14" stroke="#3f6f9e" stroke-width="2" stroke-linecap="round"/><path d="M9.8 6.4v8.2" stroke="#e2714f" stroke-width="1.5" stroke-linecap="round"/><path d="M14.2 6.4v8.2" stroke="#e2714f" stroke-width="1.5" stroke-linecap="round"/><rect x="8" y="14.4" width="8" height="2.5" rx="1.25" fill="#f2a32b"/></svg>',
-  kids:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 14.4v-2.2l1.8-3.9a2.1 2.1 0 0 1 1.9-1.2h8.2a2.1 2.1 0 0 1 1.9 1.2l1.8 3.9v2.2a1.3 1.3 0 0 1-1.3 1.3H5.5a1.3 1.3 0 0 1-1.3-1.3Z" fill="#ef6a4c"/><path d="M7.5 8.9h9l1.35 2.75H6.15Z" fill="#c7e9fb"/><circle cx="7.9" cy="16.9" r="2.2" fill="#2b3540"/><circle cx="16.1" cy="16.9" r="2.2" fill="#2b3540"/><circle cx="7.9" cy="16.9" r=".95" fill="#d7e0e7"/><circle cx="16.1" cy="16.9" r=".95" fill="#d7e0e7"/></svg>',
-  events:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 6.2 11.4 12.6 17.8Z" fill="#f2a32b"/><path d="M5.9 14.6 9.6 18.3" stroke="#e5484d" stroke-width="1.5" stroke-linecap="round"/><path d="M7.3 12.6 11.6 16.9" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".6"/><circle cx="13" cy="4.8" r="1.5" fill="#e5484d"/><circle cx="18.4" cy="6.4" r="1.4" fill="#3b82f6"/><circle cx="16.2" cy="10.8" r="1.35" fill="#2fa86a"/><circle cx="20.4" cy="11.8" r="1.2" fill="#f6b21b"/><path d="M11.6 8.4c1.7-.5 2.4-2 4.1-2.2" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round"/></svg>',
-  deal:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.2" y="9.6" width="15.6" height="10.2" rx="2.2" fill="#e5484d"/><rect x="3.2" y="6.6" width="17.6" height="3.8" rx="1.6" fill="#f2666a"/><rect x="10.6" y="6.6" width="2.8" height="13.2" fill="#f6c343"/><circle cx="8.9" cy="4.3" r="2.05" fill="none" stroke="#f6c343" stroke-width="1.7"/><circle cx="15.1" cy="4.3" r="2.05" fill="none" stroke="#f6c343" stroke-width="1.7"/></svg>',
-  bus:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.8" y="3.2" width="16.4" height="14.6" rx="3" fill="#2f7fc1"/><rect x="6.2" y="6" width="11.6" height="4.8" rx="1.2" fill="#cfe9fa"/><rect x="6.6" y="12.9" width="2.6" height="1.9" rx=".8" fill="#ffd34d"/><rect x="14.8" y="12.9" width="2.6" height="1.9" rx=".8" fill="#ffd34d"/><circle cx="7.9" cy="19.3" r="1.9" fill="#25333f"/><circle cx="16.1" cy="19.3" r="1.9" fill="#25333f"/></svg>',
-  hotdeal:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.4 3.6h9.2v4.3a4.6 4.6 0 0 1-9.2 0Z" fill="#ef6c00"/><path d="M7.4 5.3H5.2a2.2 2.2 0 0 0 0 4.4h2.2" fill="none" stroke="#e08e00" stroke-width="1.6" stroke-linecap="round"/><path d="M16.6 5.3h2.2a2.2 2.2 0 0 1 0 4.4h-2.2" fill="none" stroke="#e08e00" stroke-width="1.6" stroke-linecap="round"/><rect x="10.9" y="12.6" width="2.2" height="3.2" fill="#c97a06"/><rect x="7.6" y="15.6" width="8.8" height="2.8" rx="1.3" fill="#7a4a1f"/><path d="m12 6.2.75 1.5 1.65.24-1.2 1.17.28 1.65L12 9.98l-1.48.78.28-1.65-1.2-1.17 1.65-.24Z" fill="#ffe7a3"/></svg>'
-};
-
 /* ── 쓰레기·폐기물 배출 안내 (2027-01-02 신설) ─────────────────────────────
    출처: 당진시 공식 페이지(생활/대형폐기물배출안내 · 음식물분리배출요령) 2027-01-02 직접 확인.
    확인하지 못한 세부(관리구역별 요일·수수료 전 항목 등)는 지어내지 않고 공식 페이지로 안내한다. */
@@ -7387,17 +7373,45 @@ main{padding-top:9px;padding-bottom:30px}
 .wlink:focus-visible{outline:2px solid var(--green,#1f6b52);outline-offset:2px}
 @media(min-width:760px){.wgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 
-/* ── 2027-01-02 B안(당진): 굵은 컬러 플랫 SVG 탭 아이콘 ── */
-.tab .tabic{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:21px;height:21px;border-radius:7px}
-.tab .tabic svg{width:20px;height:20px;display:block}
-.tab[aria-selected="true"] .tabic{background:rgba(255,255,255,.94)}
-.tab.tab-hot[aria-selected="true"] .tabic{background:rgba(255,255,255,.94)}
-@media(max-width:560px){
-  .tab{gap:2px;padding:4px 2px;font-size:11.3px;letter-spacing:-.04em}
-  .tab .tabic{width:19px;height:19px;border-radius:6px}
-  .tab .tabic svg{width:18px;height:18px}
-  .tab .num{font-size:10px;padding:0 3px}
-}
 </style>
+<script id="upd-date-js">
+/* 2027-01-02: 하드코딩된 '최종 업데이트 2026. 12. XX' → data/meta.json(없으면 DATA.meta.updated) 실제 갱신일 표시 */
+(function(){
+  var done = '';
+  var RE = /최종\s*업데이트\s*\d{4}\.\s?\d{1,2}\.\s?\d{1,2}\.?/g;
+  function fmt(u){
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(u || '').trim());
+    if (!m) return '';
+    return m[1] + '. ' + ('0' + m[2]).slice(-2) + '. ' + ('0' + m[3]).slice(-2);
+  }
+  function apply(u){
+    var s = fmt(u); if (!s || s === done) return false;
+    var els = document.querySelectorAll('.hupd, .upd, .fupd, footer .fl');
+    var hit = false;
+    for (var i = 0; i < els.length; i++){
+      var w = document.createTreeWalker(els[i], NodeFilter.SHOW_TEXT, null, false), n;
+      while ((n = w.nextNode())){
+        var t = n.nodeValue;
+        if (t.indexOf('최종 업데이트') < 0) continue;
+        var nt = t.replace(RE, function(mm){ return '최종 업데이트 ' + s + (/\.$/.test(mm) ? '.' : ''); });
+        if (nt !== t){ n.nodeValue = nt; hit = true; }
+      }
+    }
+    if (hit) done = s;
+    return hit;
+  }
+  function fromData(){
+    try {
+      if (typeof DATA !== 'undefined' && DATA && DATA.meta && DATA.meta.updated) return apply(DATA.meta.updated);
+    } catch(e){}
+    return false;
+  }
+  if (fromData()) return;
+  try{ fetch('data/meta.json', {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ if (j) apply((j.meta && j.meta.updated) || j.updated); }).catch(function(){}); }catch(e){}
+  var n = 0;
+  var t = setInterval(function(){ n++; if (fromData() || n > 40) clearInterval(t); }, 250);
+  window.addEventListener('load', function(){ fromData(); });
+})();
+</script>
 </body>
 </html>
